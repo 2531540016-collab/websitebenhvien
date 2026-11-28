@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - HealthCheck</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/admin/css/admin.css">
+    <link rel="stylesheet" href="/admin/css/login.css">
+</head>
+<body>
+    <div class="login-page">
+        <aside class="login-brand">
+            <div class="logo">
+                <div class="logo-icon"><img src="logo.png" alt="Logo Bệnh viện XXX"></div>
+                <div class="logo-text">
+                    <h2>Bệnh viện XXX</h2>
+                    <span>HEALTHCHECK PORTAL</span>
+                </div>
+            </div>
+            <div class="brand-copy">
+                <h1>Quản lý lịch hẹn và khám sức khoẻ trong một nơi</h1>
+                <p>Dành cho quản trị viên và bác sĩ của bệnh viện. Đăng nhập bằng tài khoản do bệnh viện cấp.</p>
+            </div>
+            <div class="brand-foot">© 2026 Bệnh viện XXX</div>
+        </aside>
+
+        <main class="login-main">
+            <form class="login-card" id="login-form" novalidate>
+                <div>
+                    <h2>Đăng nhập</h2>
+                </div>
+                <p class="lead" id="lead"></p>
+
+                <div class="role-switch" role="group" aria-label="Loại tài khoản">
+                    <button type="button" class="role-btn active" data-role="admin" aria-pressed="true"><i class="fa-solid fa-user-shield"></i> Quản trị viên</button>
+                    <button type="button" class="role-btn" data-role="doctor" aria-pressed="false"><i class="fa-solid fa-user-doctor"></i> Bác sĩ</button>
+                </div>
+
+                <div class="form-msg error" id="msg" role="alert" hidden></div>
+
+                <label class="field" for="username"><span id="u-label">Tên đăng nhập</span>
+                    <span class="input-wrap">
+                        <i class="fa-solid fa-user" id="u-icon"></i>
+                        <input id="username" name="username" autocomplete="username" placeholder="Nhập tên đăng nhập" required>
+                    </span>
+                </label>
+
+                <label class="field" for="password">Mật khẩu
+                    <span class="input-wrap has-toggle">
+                        <i class="fa-solid fa-lock"></i>
+                        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+                        <button type="button" class="toggle-pw" id="toggle-pw" aria-label="Hiện mật khẩu"><i class="fa-solid fa-eye"></i></button>
+                    </span>
+                </label>
+
+                <label class="field" for="otp" id="otp-field" hidden>Mã xác thực 2 bước
+                    <span class="input-wrap">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <input id="otp" name="otp" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="Nhập 6 chữ số">
+                    </span>
+                    <span class="hint">Lấy mã từ ứng dụng xác thực (Google Authenticator, Authy...) trên điện thoại của bạn.</span>
+                </label>
+
+                <div class="row-between">
+                    <label class="remember" id="remember-wrap"><input type="checkbox" id="remember"> Ghi nhớ đăng nhập</label>
+                    <button type="button" class="link-btn" id="forgot-btn">Quên mật khẩu?</button>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submit">Đăng nhập</button>
+            </form>
+        </main>
+    </div>
+
+    <dialog id="dlg" aria-labelledby="dlg-title">
+        <form class="dialog-form" id="forgot-form" method="dialog" novalidate>
+            <h3 id="dlg-title">Quên mật khẩu</h3>
+            <p>Nhập tên đăng nhập hoặc email của bạn. Chúng tôi sẽ gửi hướng dẫn đặt lại mật khẩu đến email đã đăng ký.</p>
+            <div class="form-msg" id="f-msg" role="status" hidden></div>
+            <label class="field" for="f-id"><span id="f-label">Tên đăng nhập hoặc email</span>
+                <span class="input-wrap">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input id="f-id" autocomplete="username" placeholder="ví dụ: annv hoặc an@benhvien.vn">
+                </span>
+            </label>
+            <div class="dialog-actions">
+                <button type="button" class="btn-ghost" id="f-cancel">Đóng</button>
+                <button type="submit" class="btn-primary">Gửi hướng dẫn</button>
+            </div>
+        </form>
+    </dialog>
+
+<script>
+// Điều hướng sau khi đăng nhập theo từng loại tài khoản
+const HOME = { admin: "admin.html", doctor: "bác sĩ.html" };
+let role = "admin";
+const $ = id => document.getElementById(id);
+
+// Mỗi loại tài khoản có yêu cầu đăng nhập riêng
+const ROLES = {
+  admin: {
+    lead: "Khu vực quản trị. Cần tên đăng nhập, mật khẩu và mã xác thực 2 bước.",
+    idLabel: "Tên đăng nhập", idPlaceholder: "Nhập tên đăng nhập", idIcon: "fa-user", idAuto: "username",
+    otp: true, remember: false,
+    forgotLabel: "Tên đăng nhập hoặc email quản trị"
+  },
+  doctor: {
+    lead: "Đăng nhập bằng mã bác sĩ do bệnh viện cấp và mật khẩu của bạn.",
+    idLabel: "Mã bác sĩ", idPlaceholder: "Ví dụ: BS0123", idIcon: "fa-id-badge", idAuto: "username",
+    otp: false, remember: true,
+    forgotLabel: "Mã bác sĩ hoặc email"
+  }
+};
+
+function showMsg(el, text, type) { el.textContent = text; el.className = "form-msg " + type; el.hidden = !text; }
+
+function applyRole(r) {
+  role = r;
+  const c = ROLES[r];
+  document.querySelectorAll(".role-btn").forEach(b => { const on = b.dataset.role === r; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
+  $("lead").textContent = c.lead;
+  $("u-label").textContent = c.idLabel;
+  $("username").placeholder = c.idPlaceholder;
+  $("u-icon").className = "fa-solid " + c.idIcon;
+  $("otp-field").hidden = !c.otp;
+  $("remember-wrap").hidden = !c.remember;
+  if (!c.remember) $("remember").checked = false;
+  $("otp").value = "";
+  ["username", "password", "otp"].forEach(id => $(id).classList.remove("invalid"));
+  showMsg($("msg"), "", "error");
+}
+document.querySelectorAll(".role-btn").forEach(btn => btn.addEventListener("click", () => applyRole(btn.dataset.role)));
+applyRole("admin");
+$("otp").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); });
+
+$("toggle-pw").addEventListener("click", () => {
+  const show = $("password").type === "password";
+  $("password").type = show ? "text" : "password";
+  $("toggle-pw").setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+  $("toggle-pw").innerHTML = `<i class="fa-solid ${show ? "fa-eye-slash" : "fa-eye"}"></i>`;
+});
+
+$("login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const c = ROLES[role], u = $("username").value.trim(), p = $("password").value, otp = $("otp").value;
+  const badOtp = c.otp && !/^\d{6}$/.test(otp);
+  $("username").classList.toggle("invalid", !u);
+  $("password").classList.toggle("invalid", !p);
+  $("otp").classList.toggle("invalid", badOtp);
+  if (!u || !p) { showMsg($("msg"), `Vui lòng nhập ${c.idLabel.toLowerCase()} và mật khẩu.`, "error"); (u ? $("password") : $("username")).focus(); return; }
+  if (badOtp) { showMsg($("msg"), "Mã xác thực gồm đúng 6 chữ số.", "error"); $("otp").focus(); return; }
+  showMsg($("msg"), "", "error");
+  $("submit").disabled = true; $("submit").textContent = "Đang đăng nhập...";
+  try {
+    // TODO: thay bằng lời gọi API thật, ví dụ:
+    // const res = await fetch("/api/login", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username:u, password:p, role, otp})});
+    // if (!res.ok) throw new Error();
+    await new Promise(r => setTimeout(r, 600));
+    location.href = HOME[role];
+  } catch {
+    showMsg($("msg"), "Thông tin đăng nhập hoặc mã xác thực không đúng.", "error");
+    $("submit").disabled = false; $("submit").textContent = "Đăng nhập";
+  }
+});
+
+$("forgot-btn").addEventListener("click", () => {
+  showMsg($("f-msg"), "", "error"); $("f-id").value = $("username").value;
+  $("f-label").textContent = ROLES[role].forgotLabel;
+  $("dlg").showModal(); $("f-id").focus();
+});
+$("f-cancel").addEventListener("click", () => $("dlg").close());
+$("forgot-form").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!$("f-id").value.trim()) { showMsg($("f-msg"), "Vui lòng nhập thông tin tài khoản hoặc email.", "error"); return; }
+  // TODO: gọi API gửi email đặt lại mật khẩu
+  showMsg($("f-msg"), "Nếu tài khoản tồn tại, hướng dẫn đặt lại mật khẩu đã được gửi đến email đăng ký.", "ok");
+});
+</script>
+</body>
+</html>

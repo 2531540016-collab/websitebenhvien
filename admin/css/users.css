@@ -1,0 +1,41 @@
+/* Bổ sung cho trang Quản lý người dùng (dùng chung admin.css) */
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.toolbar .search-box input { width: 300px; }
+.btn-primary { background: var(--primary-color); color: var(--white); border: 1px solid transparent; border-radius: 8px; padding: 9px 16px; font-size: 14px; font-weight: 500; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-ghost { background: var(--white); color: var(--text-dark); border: 1px solid var(--border-color); border-radius: 8px; padding: 9px 16px; font-size: 14px; }
+.btn-ghost:hover { border-color: var(--primary-color); color: var(--primary-color); }
+.btn-lock { background: var(--white); color: #a16207; border-color: #fde047; }
+.btn-lock:hover { background: #fef9c3; }
+.btn-edit { background: var(--white); color: var(--text-dark); border-color: var(--border-color); }
+.btn-edit:hover { border-color: var(--primary-color); color: var(--primary-color); }
+.badge.muted { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+.badge.role { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+.data-table.users { min-width: 820px; }
+
+dialog { margin: auto; border: 0; border-radius: 12px; padding: 0; width: min(440px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgba(15,23,42,0.25); color: var(--text-dark); }
+dialog::backdrop { background: rgba(15,23,42,0.5); }
+.dialog-form { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.dialog-form h3 { font-size: 18px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-gray); font-weight: 500; }
+.field input, .field select { padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: #f8fafc; font-size: 14px; color: var(--text-dark); }
+.field input:focus, .field select:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 0 3px rgba(13,148,136,0.15); }
+.field-error { color: var(--danger); font-size: 12px; min-height: 16px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: var(--bg-sidebar); color: var(--white); padding: 12px 18px; border-radius: 10px; font-size: 14px; z-index: 50; }
+.toast[hidden] { display: none; }
+@media (max-width: 900px) { .toolbar .search-box { flex: 1; min-width: 180px; } .toolbar .search-box input { width: 100%; } }
+
+/* Bổ sung cho các trang quản lý bệnh nhân / bác sĩ */
+.data-table.wide { min-width: 1100px; }
+.data-table .actions { flex-wrap: wrap; }
+.sym { display: inline-block; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.field textarea { padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: #f8fafc; font: inherit; font-size: 14px; color: var(--text-dark); resize: vertical; }
+.field textarea:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 0 3px rgba(13,148,136,0.15); }
+dialog { max-height: 92vh; overflow-y: auto; }
+
+/* Trang Quản lý lịch khám của Admin */
+.data-table.wider { min-width: 1380px; }
+.data-table tr.row-alert td { background: #fff7ed; }
+.doc-info { background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--text-gray); line-height: 1.7; }
+.doc-info strong { color: var(--text-dark); }

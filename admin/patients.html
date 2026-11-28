@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý bệnh nhân - HealthCheck</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="users.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+            <div class="logo">
+                <div class="logo-icon"><img src="logo.png" alt="Logo Bệnh viện XXX"></div>
+                <div class="logo-text"><h2>Bệnh viện XXX</h2><span>ADMIN PORTAL</span></div>
+            </div>
+            <ul class="menu">
+                <li><a href="admin.html"><i class="fa-solid fa-border-all"></i> Tổng quan</a></li>
+                <li class="active"><a href="patients.html" aria-current="page"><i class="fa-solid fa-user-group"></i> Quản lý bệnh nhân</a></li>
+                <li><a href="doctors.html"><i class="fa-solid fa-user-doctor"></i> Quản lý bác sĩ</a></li>
+                <li><a href="appointments.html"><i class="fa-solid fa-calendar-check"></i> Quản lý lịch khám</a></li>
+                <li><a href="reports.html"><i class="fa-solid fa-chart-simple"></i> Báo cáo</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar">AT</div>
+                <div class="user-info"><h4>Admin</h4><span>Quản trị viên</span></div>
+                <button class="logout-btn" aria-label="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <button class="menu-toggle" id="menu-btn" aria-label="Mở hoặc đóng menu" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
+                    <h2>Quản lý bệnh nhân</h2>
+                    <span>Hồ sơ và lịch đặt khám</span>
+                </div>
+                <div class="topbar-right"><div class="avatar-small">AT</div></div>
+            </header>
+            <div class="content-wrapper">
+                <section class="cards-grid-4x1" id="stats" aria-label="Số liệu"></section>
+                <section class="table-section">
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="search" placeholder="Tìm theo mã, tên, CCCD, SĐT, triệu chứng..." aria-label="Tìm kiếm">
+                        </div>
+                        <div class="tab-buttons" id="tabs" role="group" aria-label="Lọc theo trạng thái"></div>
+                        <button class="btn-primary" id="add-btn"><i class="fa-solid fa-plus"></i> Thêm bệnh nhân</button>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table wide"><thead id="thead"></thead><tbody id="rows"></tbody></table>
+                    </div>
+                    <p class="table-footer" id="table-footer"></p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <dialog id="dlg" aria-labelledby="dlg-title">
+        <form class="dialog-form" id="form" method="dialog" novalidate>
+            <h3 id="dlg-title"></h3>
+            <div id="fields" style="display:contents"></div>
+            <div class="field-error" id="f-error" role="alert"></div>
+            <div class="dialog-actions">
+                <button type="button" class="btn-ghost" id="cancel">Huỷ</button>
+                <button type="submit" class="btn-primary">Lưu</button>
+            </div>
+        </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+
+<script src="manage.js"></script>
+<script>
+initManage({
+  single: "bệnh nhân", noun: "bệnh nhân", prefix: "BN", defaults: {s: "wait"}, unique: ["cccd"],
+  status: {wait: ["Chờ phê duyệt", "warning"], ok: ["Đã phê duyệt", "success"], no: ["Từ chối", "danger"]},
+  tabs: [["all", "Tất cả"], ["wait", "Chờ phê duyệt"], ["ok", "Đã phê duyệt"], ["no", "Từ chối"]],
+  stats: [
+    {label: "Tổng bệnh nhân", icon: "fa-users", color: "blue", n: r => r.length},
+    {label: "Chờ phê duyệt", icon: "fa-clock", color: "orange", n: r => r.filter(x => x.s === "wait").length},
+    {label: "Đã phê duyệt", icon: "fa-calendar-check", color: "green", n: r => r.filter(x => x.s === "ok").length},
+    {label: "Từ chối", icon: "fa-ban", color: "purple", n: r => r.filter(x => x.s === "no").length}
+  ],
+  cols: [
+    {h: "MÃ BỆNH NHÂN", r: x => `<strong>${esc(x.id)}</strong>`},
+    {h: "HỌ TÊN", r: (x, i) => person(x.n, i)},
+    {h: "CCCD", r: x => esc(x.cccd)},
+    {h: "EMAIL", r: x => esc(x.e)},
+    {h: "SỐ ĐIỆN THOẠI", r: x => esc(x.p)},
+    {h: "GIỚI TÍNH", r: x => esc(x.g)},
+    {h: "TRIỆU CHỨNG", r: x => `<span class="sym" title="${esc(x.sym)}">${esc(x.sym)}</span>`},
+    {h: "ĐẶT LỊCH KHÁM", r: x => esc(fmtDT(x.appt))},
+    {h: "TRẠNG THÁI", status: true}
+  ],
+  fields: [
+    {key: "n", label: "Họ và tên"},
+    {key: "cccd", label: "CCCD", ph: "12 chữ số", pattern: /^\d{12}$/, msg: "CCCD gồm đúng 12 chữ số."},
+    {key: "e", label: "Email", type: "email", pattern: /^\S+@\S+\.\S+$/, msg: "Email chưa đúng định dạng."},
+    {key: "p", label: "Số điện thoại", ph: "10 chữ số, bắt đầu bằng 0", pattern: /^0\d{9}$/, msg: "Số điện thoại gồm 10 số, bắt đầu bằng 0."},
+    {key: "g", label: "Giới tính", type: "select", options: ["Nam", "Nữ", "Khác"]},
+    {key: "sym", label: "Triệu chứng", type: "textarea"},
+    {key: "appt", label: "Đặt lịch khám", type: "datetime-local"}
+  ],
+  actions: [
+    {act: "ok", label: "Duyệt", cls: "btn-approve", show: x => x.s !== "ok", run: x => x.s = "ok", toast: "Đã phê duyệt lịch khám"},
+    {act: "no", label: "Từ chối", cls: "btn-reject", show: x => x.s !== "no", run: x => x.s = "no", toast: "Đã từ chối lịch khám"}
+  ],
+  data: [
+    {id: "BN001", n: "Nguyễn Thị Hoa", cccd: "079301001234", e: "hoa.nt@example.com", p: "0901234567", g: "Nữ", sym: "Đau đầu, chóng mặt kéo dài 3 ngày", appt: "2026-10-05T08:30", s: "wait"},
+    {id: "BN002", n: "Trần Quốc Hùng", cccd: "079201005678", e: "hung.tq@example.com", p: "0912345678", g: "Nam", sym: "Ho khan, sốt nhẹ", appt: "2026-10-05T09:15", s: "ok"},
+    {id: "BN003", n: "Lê Thị Mai", cccd: "079401009012", e: "mai.lt@example.com", p: "0923456789", g: "Nữ", sym: "Đau bụng vùng thượng vị", appt: "2026-10-06T10:00", s: "wait"},
+    {id: "BN004", n: "Phạm Văn Long", cccd: "079101003456", e: "long.pv@example.com", p: "0934567890", g: "Nam", sym: "Khám sức khoẻ định kỳ", appt: "2026-10-06T14:30", s: "ok"},
+    {id: "BN005", n: "Võ Ngọc Anh", cccd: "079501007890", e: "anh.vn@example.com", p: "0945678901", g: "Khác", sym: "Đau lưng, tê chân", appt: "2026-10-07T07:45", s: "no"}
+  ]
+});
+</script>
+</body>
+</html>

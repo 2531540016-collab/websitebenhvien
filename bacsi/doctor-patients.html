@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ sơ bệnh nhân - HealthCheck</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="users.css">
+    <link rel="stylesheet" href="profile.css">
+    <style>
+        .search-form { display: flex; gap: 10px; flex-wrap: wrap; }
+        .search-form .field { flex: 1; min-width: 240px; }
+        .search-form input { font-size: 16px; letter-spacing: 1px; }
+        .search-form .btns { display: flex; gap: 8px; align-items: flex-end; }
+        .search-note { margin-top: 12px; font-size: 13px; color: var(--text-gray); }
+        .search-note.error { color: var(--danger); }
+        #result { display: flex; flex-direction: column; gap: 20px; margin-top: 20px; }
+        #result .profile-head { margin-bottom: 0; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+        .info-item small { display: block; font-size: 12px; color: var(--text-gray); margin-bottom: 2px; }
+        .info-item span { font-size: 15px; font-weight: 500; word-break: break-word; }
+        .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .sym-box { background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px; font-size: 14px; }
+        .sym-box small { display: block; font-size: 12px; color: var(--text-gray); margin-bottom: 4px; }
+        .state { text-align: center; color: var(--text-gray); padding: 48px 16px; }
+        .state i { font-size: 32px; color: #94a3b8; margin-bottom: 12px; display: block; }
+        .data-table.hist { min-width: 900px; }
+        @media (max-width: 700px) { .summary-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+            <div class="logo">
+                <div class="logo-icon"><img src="logo.png" alt="Logo Bệnh viện XXX"></div>
+                <div class="logo-text"><h2>Bệnh viện XXX</h2><span>DOCTOR PORTAL</span></div>
+            </div>
+            <ul class="menu">
+                <li><a href="bác sĩ.html"><i class="fa-solid fa-border-all"></i> Tổng quan</a></li>
+                <li><a href="doctor-schedule.html"><i class="fa-solid fa-calendar-check"></i> Quản lý lịch khám</a></li>
+                <li class="active"><a href="doctor-patients.html" aria-current="page"><i class="fa-solid fa-users"></i> Hồ sơ bệnh nhân</a></li>
+                <li><a href="doctor-profile.html"><i class="fa-solid fa-id-card"></i> Thông tin cá nhân</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar">BS</div>
+                <div class="user-info"><h4 id="sb-name"></h4><span id="sb-spec"></span></div>
+                <button class="logout-btn" aria-label="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <button class="menu-toggle" id="menu-btn" aria-label="Mở hoặc đóng menu" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
+                    <h2>Hồ sơ bệnh nhân</h2>
+                </div>
+                <div class="topbar-right"><div class="avatar-small">BS</div></div>
+            </header>
+            <div class="content-wrapper">
+                <section class="table-section">
+                    <form class="search-form" id="search-form" novalidate>
+                        <label class="field">Số CCCD của bệnh nhân
+                            <input type="text" id="cccd" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Nhập đủ 12 chữ số" aria-describedby="note">
+                        </label>
+                        <div class="btns">
+                            <button type="submit" class="btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Tra cứu</button>
+                            <button type="button" class="btn-ghost" id="clear">Xoá</button>
+                        </div>
+                    </form>
+                    <p class="search-note" id="note" role="status">Chỉ hiển thị hồ sơ khi nhập đúng số CCCD của bệnh nhân.</p>
+                </section>
+
+                <div id="result" aria-live="polite"></div>
+            </div>
+        </main>
+    </div>
+
+<script src="common.js"></script>
+<script>
+const YEAR = new Date().getFullYear();
+
+// Dữ liệu lấy từ PHP: GET api/patient.php?cccd=<12 số>
+// Kết quả: {id, n, cccd, e, p, g, yob, v: [{d, sym, dx, note, st}]} với st = pending | done | cancel
+const STATUS = {pending: ["process", "Chờ khám"], done: ["success", "Đã khám"], cancel: ["danger", "Đã huỷ"]};
+
+// ===== Hiển thị =====
+const empty = () => $("result").innerHTML = "";
+function show(p) {
+  const v = [...p.v].sort((a, b) => b.d.localeCompare(a.d));
+  const lastDx = v.find(x => x.st === "done" && x.dx);
+  const info = [["Mã bệnh nhân", p.id], ["Số CCCD", p.cccd], ["Giới tính", p.g], ["Năm sinh", `${p.yob} (${YEAR - p.yob} tuổi)`], ["Số điện thoại", p.p], ["Email", p.e]];
+  $("result").innerHTML = `
+    <section class="card profile-head">
+      <div class="profile-avatar" aria-hidden="true">${esc(p.n.trim().split(" ").pop()[0])}</div>
+      <div class="profile-meta">
+        <h3>${esc(p.n)}</h3>
+        <p>CCCD ${esc(p.cccd)}</p>
+        <div class="chips"><span class="badge role">${esc(p.id)}</span><span class="badge muted">${v.length} lần khám</span></div>
+      </div>
+    </section>
+    <section class="table-section">
+      <div class="table-header"><h3>Thông tin bệnh nhân</h3></div>
+      <div class="info-grid">${info.map(([l, t]) => `<div class="info-item"><small>${l}</small><span>${esc(t)}</span></div>`).join("")}</div>
+    </section>
+    <section class="table-section">
+      <div class="table-header"><h3>Bệnh chứng</h3></div>
+      <div class="summary-grid">
+        <div class="sym-box"><small>Triệu chứng gần nhất (${esc(fmt(v[0].d))})</small>${esc(v[0].sym)}</div>
+        <div class="sym-box"><small>Chẩn đoán gần nhất</small>${lastDx ? `${esc(lastDx.dx)} <span class="sub-text">(${esc(fmt(lastDx.d).slice(0, 10))})</span>` : "Chưa có chẩn đoán"}</div>
+      </div>
+    </section>
+    <section class="table-section">
+      <div class="table-header"><h3>Lịch sử khám và bệnh chứng</h3></div>
+      <div class="table-scroll"><table class="data-table hist">
+        <thead><tr><th>NGÀY KHÁM</th><th>TRIỆU CHỨNG</th><th>CHẨN ĐOÁN</th><th>KẾT LUẬN / GHI CHÚ</th><th>TRẠNG THÁI</th></tr></thead>
+        <tbody>${v.map(x => `<tr>
+          <td>${esc(fmt(x.d))}</td><td>${esc(x.sym)}</td>
+          <td>${x.dx ? esc(x.dx) : `<span class="sub-text">Chưa có</span>`}</td>
+          <td>${x.note ? esc(x.note) : `<span class="sub-text">—</span>`}</td>
+          <td><span class="badge ${STATUS[x.st][0]}">${STATUS[x.st][1]}</span></td></tr>`).join("")}</tbody>
+      </table></div>
+    </section>`;
+}
+function note(text, error) { const n = $("note"); n.textContent = text; n.className = "search-note" + (error ? " error" : ""); }
+
+async function search(raw) {
+  const c = raw.replace(/\D/g, "");
+  if (c.length !== 12) { empty(); return note("Số CCCD gồm đúng 12 chữ số. Vui lòng kiểm tra lại.", true); }
+  note("Đang tra cứu...");
+  let p;
+  try { p = await api("api/patient.php?cccd=" + c); }
+  catch (e) {
+    if (e.status !== 404) { empty(); return note(e.message, true); }
+    note(`Không tìm thấy hồ sơ nào có CCCD ${c}.`, true);
+    $("result").innerHTML = `<section class="table-section state"><i class="fa-regular fa-folder-open"></i>Kiểm tra lại số CCCD hoặc hỏi bệnh nhân đã đăng ký khám tại bệnh viện chưa.</section>`;
+    return;
+  }
+  note(`Đã tìm thấy hồ sơ của ${p.n}.`);
+  show(p);
+}
+$("cccd").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); });
+$("search-form").addEventListener("submit", e => { e.preventDefault(); search($("cccd").value); });
+$("clear").addEventListener("click", () => { $("cccd").value = ""; empty(); note("Chỉ hiển thị hồ sơ khi nhập đúng số CCCD của bệnh nhân."); $("cccd").focus(); });
+
+// Cho phép mở trực tiếp: doctor-patients.html?cccd=079301001234
+const q = new URLSearchParams(location.search).get("cccd");
+if (q) { $("cccd").value = q.replace(/\D/g, "").slice(0, 12); search(q); }
+</script>
+</body>
+</html>

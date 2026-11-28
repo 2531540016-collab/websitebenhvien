@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông tin cá nhân - HealthCheck</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="users.css">
+    <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+            <div class="logo">
+                <div class="logo-icon"><img src="logo.png" alt="Logo Bệnh viện XXX"></div>
+                <div class="logo-text"><h2>Bệnh viện XXX</h2><span>DOCTOR PORTAL</span></div>
+            </div>
+            <ul class="menu">
+                <li><a href="bác sĩ.html"><i class="fa-solid fa-border-all"></i> Tổng quan</a></li>
+                <li><a href="doctor-schedule.html"><i class="fa-solid fa-calendar-check"></i> Quản lý lịch khám</a></li>
+                <li><a href="doctor-patients.html"><i class="fa-solid fa-users"></i> Hồ sơ bệnh nhân</a></li>
+                <li class="active"><a href="doctor-profile.html" aria-current="page"><i class="fa-solid fa-id-card"></i> Thông tin cá nhân</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar">BS</div>
+                <div class="user-info"><h4 id="sb-name"></h4><span id="sb-spec"></span></div>
+                <button class="logout-btn" aria-label="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <button class="menu-toggle" id="menu-btn" aria-label="Mở hoặc đóng menu" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
+                    <h2>Thông tin cá nhân</h2>
+                </div>
+                <div class="topbar-right"><div class="avatar-small">BS</div></div>
+            </header>
+            <div class="content-wrapper">
+                <section class="card profile-head">
+                    <div class="profile-avatar" id="p-avatar" aria-hidden="true"></div>
+                    <div class="profile-meta">
+                        <h3 id="p-name"></h3>
+                        <p id="p-spec"></p>
+                        <div class="chips"><span class="badge role" id="p-id"></span><span class="badge success" id="p-status"></span></div>
+                    </div>
+                </section>
+
+                <div class="profile-grid">
+                    <form class="table-section" id="info-form" novalidate>
+                        <div class="table-header flex-between">
+                            <h3>Thông tin cá nhân</h3>
+                            <div class="actions">
+                                <button type="button" class="btn-ghost" id="edit-btn"><i class="fa-solid fa-pen"></i> Chỉnh sửa</button>
+                                <button type="button" class="btn-ghost" id="cancel-btn" hidden>Huỷ</button>
+                                <button type="submit" class="btn-primary" id="save-btn" hidden>Lưu thay đổi</button>
+                            </div>
+                        </div>
+                        <div class="form-msg" id="info-msg" role="status" hidden></div>
+                        <div class="form-grid">
+                            <label class="field">Mã bác sĩ <i class="fa-solid fa-lock lock-ico" title="Do quản trị viên quản lý"></i><input id="pf-id" type="text" disabled autocomplete="off"></label>
+                            <label class="field">Họ và tên<input id="pf-n" type="text" disabled autocomplete="off"></label>
+                            <label class="field">CCCD <i class="fa-solid fa-lock lock-ico" title="Do quản trị viên quản lý"></i><input id="pf-cccd" type="text" disabled autocomplete="off"></label>
+                            <label class="field">Giới tính<select id="pf-g" disabled><option>Nam</option><option>Nữ</option><option>Khác</option></select></label>
+                            <label class="field">Email<input id="pf-e" type="email" disabled autocomplete="off"></label>
+                            <label class="field">Số điện thoại<input id="pf-p" type="text" disabled autocomplete="off" placeholder="10 chữ số, bắt đầu bằng 0"></label>
+                            <label class="field">Chuyên ngành <i class="fa-solid fa-lock lock-ico" title="Do quản trị viên quản lý"></i><input id="pf-spec" type="text" disabled autocomplete="off"></label>
+                            <label class="field">Trạng thái làm việc <i class="fa-solid fa-lock lock-ico" title="Do quản trị viên quản lý"></i><input id="pf-status" type="text" disabled autocomplete="off"></label>
+                        </div>
+                        <p class="hint"><i class="fa-solid fa-lock lock-ico"></i> Các trường có biểu tượng khoá do quản trị viên quản lý. Liên hệ admin nếu cần thay đổi.</p>
+                    </form>
+
+                    <form class="table-section" id="pw-form" novalidate>
+                        <div class="table-header"><h3>Đổi mật khẩu</h3></div>
+                        <div class="pw-stack">
+                            <div class="form-msg" id="pw-msg" role="status" hidden></div>
+                            <label class="field">Mật khẩu hiện tại<input id="pw-old" type="password" autocomplete="current-password"></label>
+                            <label class="field">Mật khẩu mới<input id="pw-new" type="password" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự"></label>
+                            <label class="field">Nhập lại mật khẩu mới<input id="pw-new2" type="password" autocomplete="new-password"></label>
+                            <button type="submit" class="btn-primary">Cập nhật mật khẩu</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    <div class="toast" id="toast" role="status" hidden></div>
+
+<script src="common.js"></script>
+<script>
+// Thông tin bác sĩ lấy từ PHP: GET api/doctor.php -> {id, n, cccd, g, e, p, spec, status}
+let me = {};
+const EDIT = ["n", "g", "e", "p"], ALL = ["id", "n", "cccd", "g", "e", "p", "spec", "status"];
+function msg(id, text, type) { const el = $(id); el.textContent = text; el.className = "form-msg " + (type || ""); el.hidden = !text; }
+
+function show() {
+  ALL.forEach(k => $("pf-" + k).value = me[k]);
+  $("p-avatar").textContent = me.n.trim().split(" ").pop()[0];
+  $("p-name").textContent = "BS. " + me.n;
+  $("p-spec").textContent = "Chuyên khoa " + me.spec;
+  $("p-id").textContent = me.id;
+  $("p-status").textContent = me.status;
+  $("sb-name").textContent = "BS. " + me.n;
+  $("sb-spec").textContent = me.spec;
+}
+function setEdit(on) {
+  EDIT.forEach(k => $("pf-" + k).disabled = !on);
+  $("edit-btn").hidden = on; $("cancel-btn").hidden = !on; $("save-btn").hidden = !on;
+  msg("info-msg", "");
+  if (on) $("pf-n").focus();
+}
+$("edit-btn").addEventListener("click", () => setEdit(true));
+$("cancel-btn").addEventListener("click", () => { show(); setEdit(false); });
+$("info-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = Object.fromEntries(EDIT.map(k => [k, $("pf-" + k).value.trim()]));
+  if (!v.n) return msg("info-msg", "Vui lòng nhập họ và tên.", "error");
+  if (!/^\S+@\S+\.\S+$/.test(v.e)) return msg("info-msg", "Email chưa đúng định dạng.", "error");
+  if (v.p && !/^0\d{9}$/.test(v.p)) return msg("info-msg", "Số điện thoại gồm 10 số, bắt đầu bằng 0.", "error");
+  try { me = await api("api/doctor.php", {method: "POST", body: {action: "info", ...v}}); }
+  catch (ex) { return msg("info-msg", ex.message, "error"); }
+  show(); setEdit(false); toast("Đã lưu thông tin cá nhân");
+});
+
+$("pw-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const o = $("pw-old").value, n = $("pw-new").value, n2 = $("pw-new2").value;
+  if (!o || !n || !n2) return msg("pw-msg", "Vui lòng nhập đủ các trường.", "error");
+  if (n.length < 8) return msg("pw-msg", "Mật khẩu mới cần tối thiểu 8 ký tự.", "error");
+  if (n === o) return msg("pw-msg", "Mật khẩu mới phải khác mật khẩu hiện tại.", "error");
+  if (n !== n2) return msg("pw-msg", "Mật khẩu nhập lại không khớp.", "error");
+  try { await api("api/doctor.php", {method: "POST", body: {action: "password", old: o, new: n}}); }
+  catch (ex) { return msg("pw-msg", ex.message, "error"); }
+  $("pw-form").reset(); msg("pw-msg", "Đã cập nhật mật khẩu.", "ok");
+});
+
+doctorReady.then(d => { me = d; show(); }).catch(ex => msg("info-msg", ex.message, "error"));
+</script>
+</body>
+</html>

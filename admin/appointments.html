@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý lịch khám - HealthCheck</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="users.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+            <div class="logo">
+                <div class="logo-icon"><img src="logo.png" alt="Logo Bệnh viện XXX"></div>
+                <div class="logo-text"><h2>Bệnh viện XXX</h2><span>ADMIN PORTAL</span></div>
+            </div>
+            <ul class="menu">
+                <li><a href="admin.html"><i class="fa-solid fa-border-all"></i> Tổng quan</a></li>
+                <li><a href="patients.html"><i class="fa-solid fa-user-group"></i> Quản lý bệnh nhân</a></li>
+                <li><a href="doctors.html"><i class="fa-solid fa-user-doctor"></i> Quản lý bác sĩ</a></li>
+                <li class="active"><a href="appointments.html" aria-current="page"><i class="fa-solid fa-calendar-check"></i> Quản lý lịch khám</a></li>
+                <li><a href="reports.html"><i class="fa-solid fa-chart-simple"></i> Báo cáo</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar">AT</div>
+                <div class="user-info"><h4>Admin</h4><span>Quản trị viên</span></div>
+                <button class="logout-btn" aria-label="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <button class="menu-toggle" id="menu-btn" aria-label="Mở hoặc đóng menu" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
+                    <h2>Quản lý lịch khám</h2>
+                    <span>Duyệt lịch và phân công bác sĩ</span>
+                </div>
+                <div class="topbar-right"><div class="avatar-small">AT</div></div>
+            </header>
+            <div class="content-wrapper">
+                <div class="alert-banner" id="alert" role="status" hidden>
+                    <div class="alert-text">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <strong><span id="alert-count">0</span> lịch khám</strong> có bác sĩ đang nghỉ (bệnh hoặc nghỉ phép). Vui lòng đổi bác sĩ cho bệnh nhân.
+                    </div>
+                    <a href="#" class="alert-link" id="alert-link">Xem ngay</a>
+                </div>
+                <section class="cards-grid-4x1" id="stats" aria-label="Số liệu"></section>
+                <section class="table-section">
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="search" placeholder="Tìm theo mã, bệnh nhân, triệu chứng, bác sĩ, phòng..." aria-label="Tìm kiếm">
+                        </div>
+                        <div class="tab-buttons" id="tabs" role="group" aria-label="Lọc lịch khám"></div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table wide wider"><thead id="thead"></thead><tbody id="rows"></tbody></table>
+                    </div>
+                    <p class="table-footer" id="table-footer"></p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <dialog id="dlg-doc" aria-labelledby="doc-title">
+        <form class="dialog-form" id="doc-form" method="dialog" novalidate>
+            <h3 id="doc-title">Đổi bác sĩ cho lịch khám</h3>
+            <div class="doc-info" id="doc-info"></div>
+            <label class="field">Lý do đổi
+                <select id="doc-reason"><option>Bác sĩ bị bệnh</option><option>Bác sĩ nghỉ phép</option><option>Lý do khác</option></select>
+            </label>
+            <label class="field">Bác sĩ thay thế
+                <select id="doc-new"></select>
+            </label>
+            <div class="field-error" id="doc-error" role="alert"></div>
+            <div class="dialog-actions">
+                <button type="button" class="btn-ghost" id="doc-cancel">Huỷ</button>
+                <button type="submit" class="btn-primary">Xác nhận đổi</button>
+            </div>
+        </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+
+<script src="manage.js"></script>
+<script>
+// DỮ LIỆU MẪU: thay bằng dữ liệu từ API (lịch khám JOIN bệnh nhân, bác sĩ, phòng)
+const at = (n, t) => { const d = new Date(), p = x => String(x).padStart(2, "0"); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${t}`; };
+const DOCS = [
+  {id: "BS001", n: "BS. Nguyễn Minh Khoa", spec: "Tim mạch", on: true},
+  {id: "BS002", n: "BS. Trần Thị Lan", spec: "Nhi", on: true},
+  {id: "BS003", n: "BS. Lê Văn Phúc", spec: "Nội tổng quát", on: false},   // đang nghỉ
+  {id: "BS004", n: "BS. Đặng Thu Hà", spec: "Da liễu", on: true}
+];
+const ROWS = [
+  {id: "LK001", n: "Nguyễn Thị Hoa", e: "hoa.nt@example.com", p: "0901234567", sym: "Đau đầu, chóng mặt kéo dài 3 ngày", appt: at(0, "08:00"), room: 101, doc: "BS001", s: "ok"},
+  {id: "LK002", n: "Trần Quốc Hùng", e: "hung.tq@example.com", p: "0912345678", sym: "Ho khan, sốt nhẹ", appt: at(0, "09:30"), room: 102, doc: "BS003", s: "wait"},
+  {id: "LK008", n: "Nguyễn Văn Đức", e: "duc.nv@example.com", p: "0978901234", sym: "Đau ngực nhẹ khi gắng sức", appt: at(0, "09:30"), room: 103, doc: "BS001", s: "ok"},
+  {id: "LK003", n: "Lê Thị Mai", e: "mai.lt@example.com", p: "0923456789", sym: "Đau bụng vùng thượng vị", appt: at(1, "08:30"), room: 101, doc: "BS003", s: "wait"},
+  {id: "LK004", n: "Phạm Văn Long", e: "long.pv@example.com", p: "0934567890", sym: "Khám sức khoẻ định kỳ", appt: at(1, "10:00"), room: 103, doc: "BS001", s: "wait"},
+  {id: "LK005", n: "Võ Ngọc Anh", e: "anh.vn@example.com", p: "0945678901", sym: "Nổi mẩn đỏ, ngứa da", appt: at(2, "07:45"), room: 102, doc: "BS004", s: "ok"},
+  {id: "LK006", n: "Đặng Gia Bảo", e: "bao.dg@example.com", p: "0956789012", sym: "Khó thở khi gắng sức", appt: at(3, "14:00"), room: 103, doc: "BS001", s: "wait"},
+  {id: "LK007", n: "Hoàng Thu Trang", e: "trang.ht@example.com", p: "0967890123", sym: "Mất ngủ, hồi hộp", appt: at(4, "09:00"), room: 101, doc: "BS002", s: "no"}
+];
+const doc = id => DOCS.find(d => d.id === id);
+const needSwap = x => !doc(x.doc).on && x.s !== "no";   // bác sĩ nghỉ và lịch chưa bị từ chối
+
+function docCell(x) {
+  const d = doc(x.doc);
+  let h = `<strong>${esc(d.n)}</strong> ${d.on ? "" : '<span class="badge danger">Đang nghỉ</span>'}<br><span class="sub-text">${esc(d.spec)}</span>`;
+  if (x.prev) h += `<br><span class="sub-text">Đổi từ ${esc(doc(x.prev).n)} (${esc(x.note)})</span>`;
+  return h;
+}
+
+initManage({
+  noCrud: true, noun: "lịch khám", data: ROWS,
+  status: {wait: ["Chờ phê duyệt", "warning"], ok: ["Đã phê duyệt", "success"], no: ["Từ chối", "danger"]},
+  tabs: [["all", "Tất cả"], ["wait", "Chờ phê duyệt"], ["ok", "Đã phê duyệt"], ["no", "Từ chối"], ["swap", "Cần đổi bác sĩ"]],
+  filters: {swap: needSwap},
+  searchText: x => [x.id, x.n, x.e, x.p, x.sym, x.room, doc(x.doc).n, doc(x.doc).spec].join(" "),
+  rowClass: x => needSwap(x) ? "row-alert" : "",
+  stats: [
+    {label: "Tổng lịch khám", icon: "fa-calendar-check", color: "blue", n: r => r.length},
+    {label: "Chờ phê duyệt", icon: "fa-clock", color: "orange", n: r => r.filter(x => x.s === "wait").length},
+    {label: "Đã phê duyệt", icon: "fa-circle-check", color: "green", n: r => r.filter(x => x.s === "ok").length},
+    {label: "Cần đổi bác sĩ", icon: "fa-user-slash", color: "purple", n: r => r.filter(needSwap).length}
+  ],
+  cols: [
+    {h: "MÃ LỊCH KHÁM", r: x => `<strong>${esc(x.id)}</strong>`},
+    {h: "HỌ TÊN BỆNH NHÂN", r: (x, i) => person(x.n, i)},
+    {h: "EMAIL", r: x => esc(x.e)},
+    {h: "SỐ ĐIỆN THOẠI", r: x => esc(x.p)},
+    {h: "TRIỆU CHỨNG", r: x => `<span class="sym" title="${esc(x.sym)}">${esc(x.sym)}</span>`},
+    {h: "NGÀY KHÁM", r: x => esc(fmtDT(x.appt))},
+    {h: "PHÒNG KHÁM", r: x => `<span class="badge process">Phòng ${esc(x.room)}</span>`},
+    {h: "BÁC SĨ PHỤ TRÁCH", r: docCell},
+    {h: "TRẠNG THÁI", status: true}
+  ],
+  actions: [
+    {act: "ok", label: "Duyệt", cls: "btn-approve", show: x => x.s !== "ok",
+     custom: (x, {render, toast}) => {
+       if (!doc(x.doc).on) { toast("Bác sĩ đang nghỉ, hãy đổi bác sĩ trước khi duyệt lịch"); return; }
+       x.s = "ok"; render(); toast("Đã phê duyệt lịch khám");   // TODO: UPDATE lịch khám SET trạng thái = đã duyệt
+     }},
+    {act: "no", label: "Từ chối", cls: "btn-reject", show: x => x.s !== "no", run: x => x.s = "no", toast: "Đã từ chối lịch khám"},
+    {act: "swap", label: "Đổi bác sĩ", cls: "btn-lock", show: x => x.s !== "no", custom: (x, ctx) => openChange(x, ctx)}
+  ],
+  onRender: rows => {
+    const n = rows.filter(needSwap).length;
+    $("alert-count").textContent = n; $("alert").hidden = n === 0;
+  }
+});
+$("alert-link").addEventListener("click", e => { e.preventDefault(); document.querySelector('[data-f="swap"]').click(); });
+
+// ---- Đổi bác sĩ cho lịch khám ----
+let pending = null;
+function openChange(x, ctx) {
+  pending = {x, ...ctx};
+  const cur = doc(x.doc);
+  $("doc-info").innerHTML = `<strong>${esc(x.id)}</strong> · ${esc(x.n)} · ${esc(fmtDT(x.appt))} · Phòng ${esc(x.room)}<br>Bác sĩ hiện tại: <strong>${esc(cur.n)}</strong> (${esc(cur.spec)}) ${cur.on ? "" : '<span class="badge danger">Đang nghỉ</span>'}`;
+  $("doc-reason").value = cur.on ? "Lý do khác" : "Bác sĩ bị bệnh";
+  const opts = DOCS.filter(d => d.id !== x.doc)
+    .sort((a, b) => (b.spec === cur.spec) - (a.spec === cur.spec))   // cùng chuyên ngành lên trước
+    .map(d => {
+      const busy = ROWS.some(r => r.id !== x.id && r.doc === d.id && r.s !== "no" && r.appt === x.appt);   // trùng giờ khám
+      const why = !d.on ? " (đang nghỉ)" : busy ? " (đã có lịch cùng giờ)" : "";
+      return `<option value="${d.id}"${why ? " disabled" : ""}>${esc(d.n)} · ${esc(d.spec)}${why}</option>`;
+    });
+  $("doc-new").innerHTML = '<option value="">-- Chọn bác sĩ thay thế --</option>' + opts.join("");
+  $("doc-error").textContent = "";
+  $("dlg-doc").showModal();
+}
+$("doc-cancel").addEventListener("click", () => $("dlg-doc").close());
+$("doc-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const id = $("doc-new").value;
+  if (!id) { $("doc-error").textContent = "Vui lòng chọn bác sĩ thay thế."; return; }
+  const {x, render, toast} = pending;
+  x.prev = x.doc; x.doc = id; x.note = $("doc-reason").value;
+  // TODO: UPDATE lịch khám SET bác sĩ = ? ; INSERT thông báo cho bệnh nhân
+  $("dlg-doc").close(); render(); toast("Đã đổi bác sĩ và gửi thông báo cho bệnh nhân");
+});
+</script>
+</body>
+</html>

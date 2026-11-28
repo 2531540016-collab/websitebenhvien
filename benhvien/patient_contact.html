@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hướng Dẫn Liên Hệ - Bệnh viện Đa khoa Xây dựng</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="trang_web_b_nh_vi_n.css">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- HEADER GIAO DIỆN BỆNH NHÂN -->
+    <header>
+        <div class="header-top">
+            <div class="logo-box">
+                <div class="logo-icon-badge">
+                    <i class="fa-solid fa-hospital"></i>
+                </div>
+                <div class="logo-text-wrap">
+                    <h2>HEALTHCHECK</h2>
+                    <span>PATIENT PORTAL</span>
+                </div>
+            </div>
+
+            <div class="header-info">
+                <div class="hospital-title">
+                    <i class="fa-solid fa-heart-pulse"></i> BỆNH VIỆN ĐA KHOA XÂY DỰNG
+                </div>
+                <div class="search-and-emergency">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon-inside"></i>
+                        <input type="text" placeholder="Nhập tên bác sĩ cần tìm...">
+                        <button type="button"><i class="fa-solid fa-search"></i> Tìm kiếm</button>
+                    </div>
+                    <div class="emergency-box">
+                        <i class="fa-solid fa-phone-volume"></i> SĐT Khẩn cấp: 115 - 024.3838.9999
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-auth-actions">
+                <a href="patient-login.html" class="btn-auth-login"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập</a>
+                <a href="patient-register.html" class="btn-auth-register"><i class="fa-solid fa-user-plus"></i> Đăng ký</a>
+            </div>
+        </div>
+
+        <nav class="navbar">
+            <a href="trang_web_b_nh_vi_n.html" class="nav-item"><i class="fa-solid fa-id-card-clip"></i> Hồ sơ</a>
+            <a href="patient_notifications.html" class="nav-item"><i class="fa-regular fa-bell"></i> Thông báo</a>
+            <a href="patient_departments.html" class="nav-item"><i class="fa-solid fa-clinic-medical"></i> Phòng/Khoa dịch vụ</a>
+            <a href="patient_contact.html" class="nav-item active"><i class="fa-solid fa-headset"></i> Hướng dẫn liên hệ</a>
+            <a href="patient_appointment.html" class="nav-item"><i class="fa-regular fa-calendar-check"></i> Đặt lịch khám</a>
+        </nav>
+    </header>
+
+    <!-- SECTION 1: THÔNG TIN LIÊN HỆ -->
+    <div class="section-box">
+        <div class="section-title"><i class="fa-solid fa-address-book"></i> Thông tin liên hệ & Đường dây nóng</div>
+        <div class="cards-row">
+            <div class="card-col col-3">
+                <div class="section-title"><i class="fa-solid fa-location-dot"></i> Địa chỉ chính</div>
+                <p><strong>Bệnh viện Đa khoa Xây dựng</strong><br>123 Đường Nguyễn Trãi, Phường Thanh Xuân, Hà Nội.</p>
+                <span class="badge info" style="margin-top: 10px; display: inline-block;">Cổng chính: 123 Nguyễn Trãi</span>
+            </div>
+
+            <div class="card-col col-3">
+                <div class="section-title"><i class="fa-solid fa-phone"></i> Số điện thoại hỗ trợ</div>
+                <p><strong>Cấp cứu 24/7:</strong> 115 - 024.3838.9999<br><strong>Tổng đài đặt khám:</strong> 1900 6868<br><strong>Chăm sóc khách hàng:</strong> 024.3838.8888</p>
+            </div>
+
+            <div class="card-col col-3">
+                <div class="section-title"><i class="fa-solid fa-clock"></i> Thời gian làm việc</div>
+                <p><strong>Khám thường:</strong> Thứ 2 - Thứ 7 (07:00 - 17:00)<br><strong>Khám yêu cầu:</strong> Chủ nhật (07:30 - 12:00)<br><strong>Khoa Cấp cứu:</strong> Phục vụ 24/24h liên tục.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2: GỬI THẮC MẮC TRỰC TUYẾN -->
+    <div class="section-box">
+        <div class="section-title"><i class="fa-solid fa-paper-plane"></i> Gửi câu hỏi / Yêu cầu tư vấn trực tuyến</div>
+        <form id="contact-form">
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="c-name">Họ và tên bệnh nhân *</label>
+                    <input type="text" id="c-name" placeholder="Nhập họ tên của bạn" required>
+                </div>
+                <div class="form-group">
+                    <label for="c-phone">Số điện thoại liên hệ *</label>
+                    <input type="tel" id="c-phone" placeholder="Nhập số điện thoại" required>
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="c-email">Địa chỉ Email</label>
+                    <input type="email" id="c-email" placeholder="example@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label for="c-dept">Khoa / Dịch vụ cần hỏi</label>
+                    <select id="c-dept">
+                        <option value="chung">Tư vấn chung</option>
+                        <option value="timmach">Khoa Tim mạch</option>
+                        <option value="nhi">Khoa Nhi</option>
+                        <option value="ngoai">Khoa Ngoại tổng hợp</option>
+                        <option value="bhyt">Thủ tục Bảo hiểm Y tế</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="c-message">Nội dung thắc mắc / Yêu cầu hỗ trợ *</label>
+                <textarea id="c-message" rows="4" placeholder="Nhập chi tiết nội dung bạn cần bệnh viện giải đáp..." required></textarea>
+            </div>
+            <button type="submit" class="btn-primary-action"><i class="fa-solid fa-paper-plane"></i> Gửi thắc mắc</button>
+        </form>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-top-row">
+            <div class="footer-brand">
+                <i class="fa-solid fa-hospital fa-lg" style="color: var(--primary-color);"></i>
+                <h3>BỆNH VIỆN ĐA KHOA XÂY DỰNG</h3>
+            </div>
+            <div class="footer-links">
+                <a href="trang_web_b_nh_vi_n.html">Trang chủ Bệnh nhân</a>
+                <a href="patient-notifications.html">Thông báo</a>
+                <a href="patient-departments.html">Phòng/Khoa dịch vụ</a>
+                <a href="patient-contact.html">Hướng dẫn liên hệ</a>
+                <a href="patient-appointment.html">Đặt lịch khám</a>
+                <a href="patient-login.html">Đăng nhập Bệnh nhân</a>
+            </div>
+        </div>
+        <div class="footer-bottom-row">
+            <div>© 2026 Bệnh viện Đa khoa Xây dựng. Tất cả quyền được bảo lưu.</div>
+            <div>Hotline hỗ trợ kỹ thuật & cấp cứu: 115 - 024.3838.9999</div>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+    document.getElementById("contact-form").addEventListener("submit", function(e) {
+        e.preventDefault();
+        alert("Cảm ơn bạn đã gửi thắc mắc! Bộ phận Chăm sóc khách hàng Bệnh viện sẽ phản hồi qua điện thoại/email trong thời gian sớm nhất.");
+        this.reset();
+    });
+</script>
+</body>
+</html>

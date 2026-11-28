@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Biểu đồ ERD của hệ thống</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background-color: #f8fafc;
+    color: #1e293b;
+    padding: 30px 40px;
+    width: 1550px;
+    height: 850px;
+    position: relative;
+    user-select: none;
+  }
+
+  /* Badge and Header */
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ea580c, #c2410c);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 6px 20px;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    box-shadow: 0 2px 4px rgba(234, 88, 12, 0.25);
+    margin-bottom: 8px;
+  }
+  .title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+    margin-bottom: 25px;
+  }
+
+  /* Canvas layout */
+  .diagram-container {
+    position: relative;
+    width: 1470px;
+    height: 700px;
+  }
+
+  /* Entity Card Styling */
+  .entity-card {
+    position: absolute;
+    background: #ffffff;
+    border-radius: 6px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    font-size: 11px;
+    z-index: 2;
+  }
+
+  .entity-header {
+    padding: 9px 12px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.8px;
+    color: #ffffff;
+    text-transform: uppercase;
+  }
+
+  /* Theme Header Colors */
+  .theme-teal { border: 1.5px solid #0d9488; }
+  .theme-teal .entity-header { background: #0d9488; }
+
+  .theme-navy { border: 1.5px solid #0f172a; }
+  .theme-navy .entity-header { background: #0f172a; }
+
+  .theme-slate { border: 1.5px solid #475569; }
+  .theme-slate .entity-header { background: #475569; }
+
+  .theme-blue { border: 1.5px solid #0284c7; }
+  .theme-blue .entity-header { background: #0284c7; }
+
+  /* Table Body */
+  .entity-body {
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    line-height: 1.35;
+  }
+
+  .key-type {
+    width: 26px;
+    font-weight: 800;
+    font-size: 10.5px;
+    flex-shrink: 0;
+  }
+  .key-pk { color: #ea580c; }
+  .key-fk { color: #0284c7; }
+  .key-uq { color: #9333ea; }
+
+  .field-name {
+    font-weight: 700;
+    color: #0f172a;
+    margin-right: 6px;
+  }
+
+  .field-type {
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  /* SVG Lines Layer */
+  .svg-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .rel-line {
+    stroke: #64748b;
+    stroke-width: 1.8;
+    fill: none;
+  }
+
+  .card-label {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    fill: #0f172a;
+  }
+</style>
+</head>
+<body>
+
+  <div class="badge">Cơ sở dữ liệu MySQL</div>
+  <h1 class="title">Biểu đồ ERD của hệ thống</h1>
+
+  <div class="diagram-container">
+    <!-- SVG Connection Lines -->
+    <svg class="svg-layer">
+      <!-- 1. KHOA (1) ----- (N) BAC_SI -->
+      <line x1="240" y1="90" x2="280" y2="90" class="rel-line" />
+      <text x="248" y="84" class="card-label">1</text>
+      <text x="266" y="84" class="card-label">N</text>
+
+      <!-- 2. BAC_SI (1) ----- (N) PHIEU_KHAM -->
+      <line x1="535" y1="90" x2="575" y2="90" class="rel-line" />
+      <text x="543" y="84" class="card-label">1</text>
+      <text x="561" y="84" class="card-label">N</text>
+
+      <!-- 3. PHIEU_KHAM (N) ----- (1) BENH_NHAN -->
+      <line x1="845" y1="90" x2="885" y2="90" class="rel-line" />
+      <text x="853" y="84" class="card-label">N</text>
+      <text x="871" y="84" class="card-label">1</text>
+
+      <!-- 4. PHIEU_KHAM (1) ----- (1) HOA_DON -->
+      <!-- From PHIEU_KHAM bottom center (710, 240) to HOA_DON top center (575, 360) -->
+      <path d="M 680,245 L 680,290 L 575,290 L 575,360" class="rel-line" />
+      <text x="686" y="265" class="card-label">1</text>
+      <text x="582" y="350" class="card-label">1</text>
+
+      <!-- 5. PHIEU_KHAM (1) ----- (N) DON_THUOC -->
+      <!-- From PHIEU_KHAM bottom right (740, 245) to DON_THUOC top center (865, 360) -->
+      <path d="M 740,245 L 740,290 L 865,290 L 865,360" class="rel-line" />
+      <text x="746" y="265" class="card-label">1</text>
+      <text x="872" y="350" class="card-label">N</text>
+    </svg>
+
+    <!-- ROW 1 (TOP) -->
+
+    <!-- Table 1: KHOA -->
+    <div class="entity-card theme-teal" style="left: 0px; top: 0px; width: 240px;">
+      <div class="entity-header">KHOA</div>
+      <div class="entity-body">
+        <div class="field-row"><span class="key-type key-pk">PK</span><span class="field-name">ma_khoa</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">ten_khoa</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">mo_ta</span><span class="field-type">VARCHAR(255)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">vi_tri</span><span class="field-type">VARCHAR(50)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">phong</span><span class="field-type">VARCHAR(20)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">icon</span><span class="field-type">VARCHAR(40)</span></div>
+      </div>
+    </div>
+
+    <!-- Table 2: BAC_SI -->
+    <div class="entity-card theme-teal" style="left: 280px; top: 0px; width: 255px;">
+      <div class="entity-header">BAC_SI</div>
+      <div class="entity-body">
+        <div class="field-row"><span class="key-type key-pk">PK</span><span class="field-name">ma_bs</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">ho_ten</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="key-type key-fk">FK</span><span class="field-name">ma_khoa</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">so_dien_thoai</span><span class="field-type">VARCHAR(15)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">email</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">gioi_thieu</span><span class="field-type">VARCHAR(500)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">trang_thai</span><span class="field-type">ENUM</span></div>
+      </div>
+    </div>
+
+    <!-- Table 3: PHIEU_KHAM -->
+    <div class="entity-card theme-navy" style="left: 575px; top: 0px; width: 270px;">
+      <div class="entity-header">PHIEU_KHAM</div>
+      <div class="entity-body">
+        <div class="field-row"><span class="key-type key-pk">PK</span><span class="field-name">ma_pk</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type key-fk">FK</span><span class="field-name">ma_bn</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type key-fk">FK</span><span class="field-name">ma_bs</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">ngay_kham</span><span class="field-type">DATETIME</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">trieu_chung</span><span class="field-type">VARCHAR(255)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">chan_doan</span><span class="field-type">VARCHAR(255)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">trang_thai</span><span class="field-type">ENUM</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">ngay_tao</span><span class="field-type">DATETIME</span></div>
+      </div>
+    </div>
+
+    <!-- Table 4: BENH_NHAN -->
+    <div class="entity-card theme-teal" style="left: 885px; top: 0px; width: 260px;">
+      <div class="entity-header">BENH_NHAN</div>
+      <div class="entity-body">
+        <div class="field-row"><span class="key-type key-pk">PK</span><span class="field-name">ma_bn</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">ho_ten</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">ngay_sinh</span><span class="field-type">DATE</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">gioi_tinh</span><span class="field-type">ENUM</span></div>
+        <div class="field-row"><span class="key-type key-uq">UQ</span><span class="field-name">so_dien_thoai</span><span class="field-type">VARCHAR(15)</span></div>
+        <div class="field-row"><span class="key-type key-uq">UQ</span><span class="field-name">email</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">mat_khau</span><span class="field-type">VARCHAR(255)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">dia_chi</span><span class="field-type">VARCHAR(200)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">so_bhyt</span><span class="field-type">VARCHAR(20)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">ngay_tao</span><span class="field-type">DATETIME</span></div>
+      </div>
+    </div>
+
+    <!-- ROW 2 (BOTTOM) -->
+
+    <!-- Table 5: LIEN_HE -->
+    <div class="entity-card theme-slate" style="left: 100px; top: 360px; width: 250px;">
+      <div class="entity-header">LIEN_HE</div>
+      <div class="entity-body">
+        <div class="field-row"><span class="key-type key-pk">PK</span><span class="field-name">ma_lh</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">ho_ten</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">so_dien_thoai</span><span class="field-type">VARCHAR(15)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">email</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">chu_de</span><span class="field-type">VARCHAR(60)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">noi_dung</span><span class="field-type">TEXT</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">ngay_tao</span><span class="field-type">DATETIME</span></div>
+      </div>
+    </div>
+
+    <!-- Table 6: HOA_DON -->
+    <div class="entity-card theme-blue" style="left: 450px; top: 360px; width: 250px;">
+      <div class="entity-header">HOA_DON</div>
+      <div class="entity-body">
+        <div class="field-row"><span class="key-type key-pk">PK</span><span class="field-name">ma_hd</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type key-fk">FK</span><span class="field-name">ma_pk</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">ngay_lap</span><span class="field-type">DATE</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">tong_tien</span><span class="field-type">DECIMAL(12,2)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">hinh_thuc_tt</span><span class="field-type">VARCHAR(30)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">trang_thai</span><span class="field-type">VARCHAR(20)</span></div>
+      </div>
+    </div>
+
+    <!-- Table 7: DON_THUOC -->
+    <div class="entity-card theme-blue" style="left: 740px; top: 360px; width: 250px;">
+      <div class="entity-header">DON_THUOC</div>
+      <div class="entity-body">
+        <div class="field-row"><span class="key-type key-pk">PK</span><span class="field-name">ma_dt</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type key-fk">FK</span><span class="field-name">ma_pk</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">ten_thuoc</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">so_luong</span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">lieu_dung</span><span class="field-type">VARCHAR(150)</span></div>
+        <div class="field-row"><span class="key-type"></span><span class="field-name">don_gia</span><span class="field-type">DECIMAL(10,2)</span></div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

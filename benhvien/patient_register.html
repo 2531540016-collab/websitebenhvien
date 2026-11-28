@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký Tài khoản Bệnh nhân - Bệnh viện Đa khoa Xây dựng</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="patient-auth.css">
+</head>
+<body>
+    <div class="auth-container">
+        <!-- BÊN TRÁI: GIỚI THIỆU THÀNH VIÊN BỆNH NHÂN -->
+        <aside class="auth-brand">
+            <div class="logo">
+                <div class="logo-icon"><i class="fa-solid fa-hospital"></i></div>
+                <div class="logo-text">
+                    <h2>Bệnh viện XXX</h2>
+                    <span>PATIENT PORTAL</span>
+                </div>
+            </div>
+            
+            <div class="brand-copy">
+                <h1>Tạo tài khoản Bệnh nhân mới</h1>
+                <p>Đăng ký tài khoản cá nhân giúp bạn chủ động đăng ký khám bệnh, theo dõi hồ sơ y tế gia đình và giảm thời gian chờ đợi tại viện.</p>
+                <ul class="brand-features">
+                    <li><i class="fa-solid fa-circle-check"></i> Đăng ký miễn phí trong vòng 1 phút</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Tra cứu kết quả xét nghiệm trực tuyến</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Nhận nhắc nhở lịch khám & tái khám</li>
+                </ul>
+            </div>
+            
+            <div class="brand-foot">© 2026 Bệnh viện Đa khoa Xây dựng</div>
+        </aside>
+
+        <!-- BÊN PHẢI: FORM ĐĂNG KÝ -->
+        <main class="auth-main">
+            <form class="auth-card auth-card-wide" id="patient-register-form" novalidate>
+                <div>
+                    <h2>Đăng ký Tài khoản Bệnh nhân</h2>
+                </div>
+                <p class="lead">Vui lòng điền chính xác thông tin cá nhân để tạo tài khoản y tế.</p>
+
+                <div class="form-msg error" id="msg" role="alert" hidden></div>
+                <div class="form-msg ok" id="ok-msg" role="status" hidden></div>
+
+                <label class="field" for="fullname">Họ và tên bệnh nhân
+                    <span class="input-wrap">
+                        <i class="fa-solid fa-user"></i>
+                        <input id="fullname" name="fullname" placeholder="Ví dụ: Nguyễn Văn An" required>
+                    </span>
+                </label>
+
+                <div class="field-grid">
+                    <label class="field" for="phone">Số điện thoại
+                        <span class="input-wrap">
+                            <i class="fa-solid fa-phone"></i>
+                            <input id="phone" name="phone" type="tel" placeholder="09xxxxxxxx" required>
+                        </span>
+                    </label>
+
+                    <label class="field" for="email">Địa chỉ Email
+                        <span class="input-wrap">
+                            <i class="fa-solid fa-envelope"></i>
+                            <input id="email" name="email" type="email" placeholder="an.nguyen@example.com">
+                        </span>
+                    </label>
+                </div>
+
+                <div class="field-grid">
+                    <label class="field" for="dob">Ngày sinh
+                        <span class="input-wrap">
+                            <i class="fa-solid fa-calendar"></i>
+                            <input id="dob" name="dob" type="date" required>
+                        </span>
+                    </label>
+
+                    <label class="field" for="gender">Giới tính
+                        <span class="input-wrap">
+                            <i class="fa-solid fa-venus-mars"></i>
+                            <select id="gender" name="gender" required>
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="field-grid">
+                    <label class="field" for="password">Mật khẩu
+                        <span class="input-wrap has-toggle">
+                            <i class="fa-solid fa-lock"></i>
+                            <input id="password" name="password" type="password" placeholder="Tối thiểu 6 ký tự" required>
+                            <button type="button" class="toggle-pw" id="toggle-pw1" aria-label="Hiện mật khẩu"><i class="fa-solid fa-eye"></i></button>
+                        </span>
+                    </label>
+
+                    <label class="field" for="confirm-pw">Nhập lại mật khẩu
+                        <span class="input-wrap has-toggle">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <input id="confirm-pw" name="confirm-pw" type="password" placeholder="Nhập lại mật khẩu" required>
+                            <button type="button" class="toggle-pw" id="toggle-pw2" aria-label="Hiện mật khẩu"><i class="fa-solid fa-eye"></i></button>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="row-between">
+                    <label class="remember">
+                        <input type="checkbox" id="terms" required> Tôi đồng ý với <a href="#" class="link-btn">Điều khoản & Quy định bảo mật</a>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submit"><i class="fa-solid fa-user-plus"></i> Đăng ký tài khoản</button>
+
+                <div class="auth-footer-link">
+                    Đã có tài khoản? <a href="patient-login.html" class="link-btn">Đăng nhập tại đây</a>
+                </div>
+
+                <div style="text-align: center; margin-top: 6px;">
+                    <a href="trang_web_b_nh_vi_n.html" class="back-home-link"><i class="fa-solid fa-arrow-left"></i> Quay lại trang chủ Bệnh nhân</a>
+                </div>
+            </form>
+        </main>
+    </div>
+
+<script>
+    const $ = id => document.getElementById(id);
+    
+    const bindToggle = (btnId, inputId) => {
+        $(btnId).addEventListener("click", () => {
+            const show = $(inputId).type === "password";
+            $(inputId).type = show ? "text" : "password";
+            $(btnId).innerHTML = `<i class="fa-solid ${show ? "fa-eye-slash" : "fa-eye"}"></i>`;
+        });
+    };
+    bindToggle("toggle-pw1", "password");
+    bindToggle("toggle-pw2", "confirm-pw");
+
+    $("patient-register-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const fn = $("fullname").value.trim();
+        const p = $("phone").value.trim();
+        const pw = $("password").value;
+        const cpw = $("confirm-pw").value;
+        const terms = $("terms").checked;
+
+        const msg = $("msg");
+        const okMsg = $("ok-msg");
+        okMsg.hidden = true;
+
+        if (!fn || !p || !pw) {
+            msg.textContent = "Vui lòng điền đầy đủ thông tin Họ tên, Số điện thoại và Mật khẩu.";
+            msg.hidden = false;
+            return;
+        }
+
+        if (pw.length < 6) {
+            msg.textContent = "Mật khẩu phải chứa ít nhất 6 ký tự.";
+            msg.hidden = false;
+            return;
+        }
+
+        if (pw !== cpw) {
+            msg.textContent = "Mật khẩu nhập lại không trùng khớp.";
+            msg.hidden = false;
+            return;
+        }
+
+        if (!terms) {
+            msg.textContent = "Vui lòng xác nhận đồng ý với Điều khoản & Quy định bảo mật.";
+            msg.hidden = false;
+            return;
+        }
+
+        msg.hidden = true;
+        $("submit").disabled = true;
+        $("submit").innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý đăng ký...';
+
+        setTimeout(() => {
+            okMsg.textContent = "Đăng ký tài khoản thành công! Đang chuyển đến trang đăng nhập...";
+            okMsg.hidden = false;
+            setTimeout(() => {
+                location.href = "patient-login.html";
+            }, 1200);
+        }, 800);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang Bác Sĩ - HealthCheck</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="users.css">
+    <style>
+        a.btn-sm { display: inline-block; text-decoration: none; white-space: nowrap; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+            <div class="logo">
+                <div class="logo-icon"><img src="logo.png" alt="Logo Bệnh viện XXX"></div>
+                <div class="logo-text"><h2>Bệnh viện XXX</h2><span>DOCTOR PORTAL</span></div>
+            </div>
+            <ul class="menu">
+                <li class="active"><a href="bác sĩ.html" aria-current="page"><i class="fa-solid fa-border-all"></i> Tổng quan</a></li>
+                <li><a href="doctor-schedule.html"><i class="fa-solid fa-calendar-check"></i> Quản lý lịch khám</a></li>
+                <li><a href="doctor-patients.html"><i class="fa-solid fa-users"></i> Hồ sơ bệnh nhân</a></li>
+                <li><a href="doctor-profile.html"><i class="fa-solid fa-id-card"></i> Thông tin cá nhân</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar">BS</div>
+                <div class="user-info"><h4 id="sb-name"></h4><span id="sb-spec"></span></div>
+                <button class="logout-btn" aria-label="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <button class="menu-toggle" id="menu-btn" aria-label="Mở hoặc đóng menu" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
+                    <h2>Tổng quan</h2>
+                </div>
+                <div class="topbar-right">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="search" placeholder="Tìm kiếm bệnh nhân, lịch hẹn..." aria-label="Tìm kiếm">
+                    </div>
+                    <div class="avatar-small">BS</div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- CARDS (Bố cục 2x2) -->
+                <section class="cards-grid-2x2" aria-label="Số liệu">
+                    <div class="card">
+                        <div class="card-icon blue"><i class="fa-solid fa-clipboard-user"></i></div>
+                        <div class="card-title">Số ca hôm nay</div>
+                        <div class="card-number" id="c-today">0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon green"><i class="fa-solid fa-check-double"></i></div>
+                        <div class="card-title">Đã khám xong hôm nay</div>
+                        <div class="card-number" id="c-done">0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon orange"><i class="fa-regular fa-calendar"></i></div>
+                        <div class="card-title">Tổng lịch hẹn tuần</div>
+                        <div class="card-number" id="c-week">0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon purple"><i class="fa-solid fa-file-medical"></i></div>
+                        <div class="card-title">Hồ sơ bệnh nhân</div>
+                        <div class="card-number" id="c-patients">0</div>
+                    </div>
+                </section>
+
+                <!-- TABLE -->
+                <section class="table-section">
+                    <div class="table-header">
+                        <h3>Danh sách lịch hẹn khám mới nhất</h3>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>TÊN BỆNH NHÂN</th>
+                                    <th>SĐT</th>
+                                    <th>NGÀY KHÁM</th>
+                                    <th>TRIỆU CHỨNG</th>
+                                    <th>TRẠNG THÁI</th>
+                                    <th>THAO TÁC</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rows"></tbody>
+                        </table>
+                    </div>
+                    <p class="table-footer" id="table-footer"></p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+<script src="common.js"></script>
+<script>
+
+// Dữ liệu lấy từ PHP: GET api/appointments.php
+// status: "pending" (chờ khám) | "done" (đã khám) | "cancel" (đã huỷ)
+const API = "api/appointments.php";
+let rows = [];
+const STATUS = {pending: ["process", "Chờ khám"], done: ["success", "Đã khám"], cancel: ["danger", "Đã huỷ"]};
+let query = "";
+
+// ===== Hiển thị =====
+function weekRange() {
+  const d = new Date(), a = new Date(d), b = new Date(d);
+  a.setDate(d.getDate() - (d.getDay() + 6) % 7); b.setDate(a.getDate() + 6);
+  return [ymd(a), ymd(b)];
+}
+function renderStats() {
+  const today = ymd(new Date()), [w1, w2] = weekRange();
+  $("c-today").textContent = rows.filter(x => day(x) === today && x.status !== "cancel").length;
+  $("c-done").textContent = rows.filter(x => day(x) === today && x.status === "done").length;
+  $("c-week").textContent = rows.filter(x => day(x) >= w1 && day(x) <= w2 && x.status !== "cancel").length;
+  $("c-patients").textContent = new Set(rows.map(x => x.pid)).size;
+}
+function render() {
+  renderStats();
+  const q = query.trim().toLowerCase();
+  const list = rows
+    .filter(x => !q || [x.id, x.n, x.p, x.sym].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => a.appt.localeCompare(b.appt));
+  $("rows").innerHTML = list.length ? list.map(x => `<tr>
+    <td><div class="patient-info"><div class="avatar-round">${esc(x.n.trim().split(" ").pop()[0])}</div><div><strong>${esc(x.n)}</strong><div class="sub-text">${esc(x.id)}</div></div></div></td>
+    <td>${esc(x.p)}</td>
+    <td>${esc(fmt(x.appt))}</td>
+    <td><span class="sym" title="${esc(x.sym)}">${esc(x.sym)}</span></td>
+    <td><span class="badge ${STATUS[x.status][0]}">${STATUS[x.status][1]}</span></td>
+    <td><a class="btn-sm btn-edit" href="doctor-schedule.html?id=${encodeURIComponent(x.id)}" aria-label="Xem chi tiết lịch khám ${esc(x.id)}">Chi tiết</a></td></tr>`).join("")
+    : `<tr><td class="empty" colspan="6">Không có lịch hẹn phù hợp.</td></tr>`;
+  $("table-footer").textContent = `Hiển thị ${list.length} / ${rows.length} lịch hẹn`;
+}
+$("search").addEventListener("input", e => { query = e.target.value; render(); });
+
+// ===== Tải dữ liệu từ máy chủ =====
+async function load() {
+  $("rows").innerHTML = `<tr><td class="empty" colspan="6">Đang tải lịch hẹn...</td></tr>`;
+  try { rows = await api(API); } catch (e) { $("rows").innerHTML = `<tr><td class="empty" colspan="6">${esc(e.message)}</td></tr>`; return; }
+  render();
+}
+load();
+</script>
+</body>
+</html>

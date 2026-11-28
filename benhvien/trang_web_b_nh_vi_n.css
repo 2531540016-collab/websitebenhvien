@@ -1,0 +1,556 @@
+/* ==========================================================================
+   CSS CHO TRANG BỆNH NHÂN (ĐỒNG BỘ PHONG CÁCH VỚI BÁC SĨ VÀ ADMIN)
+   System Design Variables & Modern Medical Theme
+   ========================================================================== */
+
+:root {
+    --bg-sidebar: #111c2a;
+    --bg-main: #f4f7fb;
+    --primary-color: #0d9488;
+    --primary-hover: #115e59;
+    --text-dark: #1e293b;
+    --text-gray: #64748b;
+    --white: #ffffff;
+    --border-color: #e2e8f0;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --accent-blue: #0d9488;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+    --radius-lg: 12px;
+    --radius-md: 8px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-dark);
+    padding: 20px 10px;
+    line-height: 1.6;
+}
+
+/* Container chính bao quanh toàn bộ trang */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background-color: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--shadow-md);
+}
+
+/* Khung ảnh trống placeholder modern */
+.img-placeholder {
+    width: 100%;
+    height: 140px;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 2px dashed #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-gray);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    border-radius: var(--radius-md);
+    gap: 6px;
+    transition: all 0.3s ease;
+}
+
+.img-placeholder:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
+}
+
+.img-placeholder i {
+    font-size: 24px;
+    color: var(--text-gray);
+}
+
+.img-placeholder:hover i {
+    color: var(--primary-color);
+}
+
+/* --- HEADER --- */
+header {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    margin-bottom: 24px;
+    overflow: hidden;
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border-color);
+    gap: 20px;
+    background: #ffffff;
+}
+
+.logo-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 700;
+    min-width: 220px;
+}
+
+.logo-box .logo-icon-badge {
+    width: 46px;
+    height: 46px;
+    background-color: var(--primary-color);
+    color: var(--white);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 2px 8px rgba(13, 148, 136, 0.3);
+}
+
+.logo-box .logo-text-wrap h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.2;
+}
+
+.logo-box .logo-text-wrap span {
+    font-size: 11px;
+    color: var(--text-gray);
+    letter-spacing: 0.8px;
+    font-weight: 600;
+}
+
+.header-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hospital-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary-color);
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-and-emergency {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    flex: 1;
+    display: flex;
+    position: relative;
+    min-width: 260px;
+}
+
+.search-box i.search-icon-inside {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-gray);
+    font-size: 14px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 10px 14px 10px 38px;
+    border: 1px solid var(--border-color);
+    border-radius: 20px 0 0 20px;
+    background: #f8fafc;
+    outline: none;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.search-box input:focus {
+    border-color: var(--primary-color);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+}
+
+.search-box button {
+    padding: 10px 20px;
+    background-color: var(--primary-color);
+    color: white;
+    border: 1px solid var(--primary-color);
+    border-radius: 0 20px 20px 0;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.search-box button:hover {
+    background-color: var(--primary-hover);
+}
+
+.emergency-box {
+    background-color: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid #fecaca;
+    padding: 8px 16px;
+    font-weight: 600;
+    border-radius: 20px;
+    font-size: 13px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.emergency-box i {
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+/* Nút đăng nhập/đăng ký ở header */
+.header-auth-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-auth-login {
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-auth-login:hover {
+    background: var(--primary-color);
+    color: var(--white);
+}
+
+.btn-auth-register {
+    padding: 8px 16px;
+    background: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    color: var(--white);
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-auth-register:hover {
+    background: var(--primary-hover);
+}
+
+/* Thanh navbar 5 mục chuẩn hệ thống */
+.navbar {
+    display: flex;
+    background-color: var(--bg-sidebar);
+    padding: 0;
+    flex-wrap: wrap;
+}
+
+.nav-item {
+    flex: 1;
+    padding: 14px 12px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    color: #cbd5e1;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.nav-item:last-child {
+    border-right: none;
+}
+
+.nav-item:hover, .nav-item.active {
+    background-color: var(--primary-color);
+    color: var(--white);
+}
+
+.nav-item i {
+    font-size: 15px;
+}
+
+/* --- BODY SECTIONS --- */
+.section-box {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    margin-bottom: 24px;
+    padding: 20px;
+    background-color: var(--white);
+    box-shadow: var(--shadow-sm);
+}
+
+.section-title {
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 0.4px;
+}
+
+.section-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 18px;
+    background-color: var(--primary-color);
+    border-radius: 2px;
+}
+
+/* Thuộc tính trượt ngang mượt mà */
+.scroll-container {
+    display: flex;
+    overflow-x: auto;
+    gap: 16px;
+    padding-bottom: 12px;
+    scroll-behavior: smooth;
+}
+
+.scroll-container::-webkit-scrollbar {
+    height: 6px;
+}
+
+.scroll-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+}
+
+.scroll-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.scroll-container::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}
+
+/* Khung Slider chính */
+.main-slider-item {
+    min-width: 280px;
+    flex: 0 0 auto;
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.main-slider-item:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.main-slider-item .img-placeholder {
+    height: 160px;
+}
+
+.main-slider-item p {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+/* Layout các hàng thẻ (Cards Rows) */
+.cards-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.card-col {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    background-color: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-col:hover {
+    border-color: #cbd5e1;
+    box-shadow: var(--shadow-md);
+}
+
+.col-3 {
+    flex: 1;
+    width: 33.33%;
+}
+
+.col-4 {
+    flex: 1;
+    width: 25%;
+}
+
+.card-col p {
+    font-size: 14px;
+    color: var(--text-gray);
+    line-height: 1.6;
+}
+
+/* --- FOOTER --- */
+footer {
+    background: var(--bg-sidebar);
+    color: #94a3b8;
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.footer-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 16px;
+}
+
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--white);
+}
+
+.footer-brand h3 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.footer-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.footer-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover {
+    color: var(--primary-color);
+}
+
+.footer-bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* --- RESPONSIVE DESIGN --- */
+@media (max-width: 992px) {
+    .cards-row {
+        flex-wrap: wrap;
+    }
+    .col-3 {
+        width: 100%;
+        flex: 1 1 100%;
+    }
+    .col-4 {
+        width: calc(50% - 8px);
+        flex: 1 1 calc(50% - 8px);
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 10px 5px;
+    }
+    .container {
+        padding: 14px;
+        border-radius: 10px;
+    }
+    .header-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+    .search-and-emergency {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .header-auth-actions {
+        justify-content: flex-end;
+    }
+    .navbar {
+        flex-direction: column;
+    }
+    .nav-item {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        text-align: left;
+        justify-content: flex-start;
+        padding: 12px 16px;
+    }
+    .col-4 {
+        width: 100%;
+        flex: 1 1 100%;
+    }
+    .footer-top-row, .footer-bottom-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý bác sĩ - HealthCheck</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="users.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+            <div class="logo">
+                <div class="logo-icon"><img src="logo.png" alt="Logo Bệnh viện XXX"></div>
+                <div class="logo-text"><h2>Bệnh viện XXX</h2><span>ADMIN PORTAL</span></div>
+            </div>
+            <ul class="menu">
+                <li><a href="admin.html"><i class="fa-solid fa-border-all"></i> Tổng quan</a></li>
+                <li><a href="patients.html"><i class="fa-solid fa-user-group"></i> Quản lý bệnh nhân</a></li>
+                <li class="active"><a href="doctors.html" aria-current="page"><i class="fa-solid fa-user-doctor"></i> Quản lý bác sĩ</a></li>
+                <li><a href="appointments.html"><i class="fa-solid fa-calendar-check"></i> Quản lý lịch khám</a></li>
+                <li><a href="reports.html"><i class="fa-solid fa-chart-simple"></i> Báo cáo</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar">AT</div>
+                <div class="user-info"><h4>Admin</h4><span>Quản trị viên</span></div>
+                <button class="logout-btn" aria-label="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <button class="menu-toggle" id="menu-btn" aria-label="Mở hoặc đóng menu" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
+                    <h2>Quản lý bác sĩ</h2>
+                    <span>Danh sách bác sĩ của bệnh viện</span>
+                </div>
+                <div class="topbar-right"><div class="avatar-small">AT</div></div>
+            </header>
+            <div class="content-wrapper">
+                <section class="cards-grid-4x1" id="stats" aria-label="Số liệu"></section>
+                <section class="table-section">
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="search" placeholder="Tìm theo mã, tên, CCCD, chuyên ngành..." aria-label="Tìm kiếm">
+                        </div>
+                        <div class="tab-buttons" id="tabs" role="group" aria-label="Lọc theo trạng thái"></div>
+                        <button class="btn-primary" id="add-btn"><i class="fa-solid fa-plus"></i> Thêm bác sĩ</button>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table "><thead id="thead"></thead><tbody id="rows"></tbody></table>
+                    </div>
+                    <p class="table-footer" id="table-footer"></p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <dialog id="dlg" aria-labelledby="dlg-title">
+        <form class="dialog-form" id="form" method="dialog" novalidate>
+            <h3 id="dlg-title"></h3>
+            <div id="fields" style="display:contents"></div>
+            <div class="field-error" id="f-error" role="alert"></div>
+            <div class="dialog-actions">
+                <button type="button" class="btn-ghost" id="cancel">Huỷ</button>
+                <button type="submit" class="btn-primary">Lưu</button>
+            </div>
+        </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+
+<script src="manage.js"></script>
+<script>
+initManage({
+  single: "bác sĩ", noun: "bác sĩ", prefix: "BS", defaults: {s: "on"}, unique: ["cccd"],
+  status: {on: ["Đang làm", "success"], off: ["Nghỉ", "muted"]},
+  tabs: [["all", "Tất cả"], ["on", "Đang làm"], ["off", "Nghỉ"]],
+  stats: [
+    {label: "Tổng bác sĩ", icon: "fa-user-doctor", color: "blue", n: r => r.length},
+    {label: "Đang làm", icon: "fa-user-check", color: "green", n: r => r.filter(x => x.s === "on").length},
+    {label: "Nghỉ", icon: "fa-user-clock", color: "orange", n: r => r.filter(x => x.s === "off").length},
+    {label: "Chuyên ngành", icon: "fa-stethoscope", color: "purple", n: r => new Set(r.map(x => x.spec)).size}
+  ],
+  cols: [
+    {h: "MÃ BÁC SĨ", r: x => `<strong>${esc(x.id)}</strong>`},
+    {h: "HỌ TÊN", r: (x, i) => person(x.n, i)},
+    {h: "CCCD", r: x => esc(x.cccd)},
+    {h: "EMAIL", r: x => esc(x.e)},
+    {h: "GIỚI TÍNH", r: x => esc(x.g)},
+    {h: "CHUYÊN NGÀNH", r: x => esc(x.spec)},
+    {h: "TRẠNG THÁI", status: true}
+  ],
+  fields: [
+    {key: "n", label: "Họ và tên"},
+    {key: "cccd", label: "CCCD", ph: "12 chữ số", pattern: /^\d{12}$/, msg: "CCCD gồm đúng 12 chữ số."},
+    {key: "e", label: "Email", type: "email", pattern: /^\S+@\S+\.\S+$/, msg: "Email chưa đúng định dạng."},
+    {key: "g", label: "Giới tính", type: "select", options: ["Nam", "Nữ", "Khác"]},
+    {key: "spec", label: "Chuyên ngành", ph: "Chọn hoặc nhập chuyên ngành", list: ["Nội tổng quát", "Ngoại tổng quát", "Tim mạch", "Nhi", "Sản phụ khoa", "Da liễu", "Mắt", "Tai Mũi Họng", "Răng Hàm Mặt", "Chẩn đoán hình ảnh"]}
+  ],
+  actions: [
+    {act: "toggle", label: x => x.s === "on" ? "Cho nghỉ" : "Đi làm lại", cls: "btn-lock", run: x => x.s = x.s === "on" ? "off" : "on", toast: "Đã cập nhật trạng thái làm việc"}
+  ],
+  data: [
+    {id: "BS001", n: "Nguyễn Minh Khoa", cccd: "079085001111", e: "khoa.nm@example.com", g: "Nam", spec: "Tim mạch", s: "on"},
+    {id: "BS002", n: "Trần Thị Lan", cccd: "079188002222", e: "lan.tt@example.com", g: "Nữ", spec: "Nhi", s: "on"},
+    {id: "BS003", n: "Lê Văn Phúc", cccd: "079082003333", e: "phuc.lv@example.com", g: "Nam", spec: "Nội tổng quát", s: "off"},
+    {id: "BS004", n: "Đặng Thu Hà", cccd: "079190004444", e: "ha.dt@example.com", g: "Nữ", spec: "Da liễu", s: "on"}
+  ]
+});
+</script>
+</body>
+</html>

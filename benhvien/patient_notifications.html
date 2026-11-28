@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông Báo - Bệnh viện Đa khoa Xây dựng</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="trang_web_b_nh_vi_n.css">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- HEADER GIAO DIỆN BỆNH NHÂN -->
+    <header>
+        <div class="header-top">
+            <div class="logo-box">
+                <div class="logo-icon-badge">
+                    <i class="fa-solid fa-hospital"></i>
+                </div>
+                <div class="logo-text-wrap">
+                    <h2>HEALTHCHECK</h2>
+                    <span>PATIENT PORTAL</span>
+                </div>
+            </div>
+
+            <div class="header-info">
+                <div class="hospital-title">
+                    <i class="fa-solid fa-heart-pulse"></i> BỆNH VIỆN ĐA KHOA XÂY DỰNG
+                </div>
+                <div class="search-and-emergency">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon-inside"></i>
+                        <input type="text" placeholder="Nhập tên bác sĩ cần tìm...">
+                        <button type="button"><i class="fa-solid fa-search"></i> Tìm kiếm</button>
+                    </div>
+                    <div class="emergency-box">
+                        <i class="fa-solid fa-phone-volume"></i> SĐT Khẩn cấp: 115 - 024.3838.9999
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-auth-actions">
+                <a href="patient_login.html" class="btn-auth-login"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập</a>
+                <a href="patient_register.html" class="btn-auth-register"><i class="fa-solid fa-user-plus"></i> Đăng ký</a>
+            </div>
+        </div>
+
+        <nav class="navbar">
+            <a href="trang_web_b_nh_vi_n.html" class="nav-item"><i class="fa-solid fa-id-card-clip"></i> Hồ sơ</a>
+            <a href="patient_notifications.html" class="nav-item active"><i class="fa-regular fa-bell"></i> Thông báo</a>
+            <a href="patient_departments.html" class="nav-item"><i class="fa-solid fa-clinic-medical"></i> Phòng/Khoa dịch vụ</a>
+            <a href="patient_contact.html" class="nav-item"><i class="fa-solid fa-headset"></i> Hướng dẫn liên hệ</a>
+            <a href="patient_appointment.html" class="nav-item"><i class="fa-regular fa-calendar-check"></i> Đặt lịch khám</a>
+        </nav>
+    </header>
+
+    <!-- SECTION 1: THÔNG BÁO CÁ NHÂN -->
+    <div class="section-box">
+        <div class="section-title"><i class="fa-regular fa-bell"></i> Thông báo y tế cá nhân</div>
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>THỜI GIAN</th>
+                        <th>LOẠI THÔNG BÁO</th>
+                        <th>NỘI DUNG CHÍNH</th>
+                        <th>TRẠNG THÁI</th>
+                        <th>THAO TÁC</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>05/10/2026 08:30</strong></td>
+                        <td><span class="badge info">Kết quả xét nghiệm</span></td>
+                        <td>Kết quả xét nghiệm tổng quát (Mã LK001) đã sẵn sàng.</td>
+                        <td><span class="badge success">Mới</span></td>
+                        <td><a href="#" class="btn-auth-login" style="padding: 4px 10px; font-size: 12px;">Xem chi tiết</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>04/10/2026 14:15</strong></td>
+                        <td><span class="badge warning">Lịch hẹn sắp tới</span></td>
+                        <td>Nhắc lịch hẹn khám Khoa Tim mạch vào 08:00 ngày 06/10/2026.</td>
+                        <td><span class="badge success">Mới</span></td>
+                        <td><a href="patient-appointment.html" class="btn-auth-login" style="padding: 4px 10px; font-size: 12px;">Quản lý lịch hẹn</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>01/10/2026 10:00</strong></td>
+                        <td><span class="badge info">Đơn thuốc điện tử</span></td>
+                        <td>Bác sĩ Nguyễn Văn A đã kê đơn thuốc mới cho hồ sơ bệnh án.</td>
+                        <td><span class="badge warning">Đã xem</span></td>
+                        <td><a href="#" class="btn-auth-login" style="padding: 4px 10px; font-size: 12px;">Tải đơn thuốc</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SECTION 2: THÔNG BÁO CHUNG BỆNH VIỆN -->
+    <div class="section-box">
+        <div class="section-title"><i class="fa-solid fa-bullhorn"></i> Thông báo chung từ Bệnh viện</div>
+        <div class="cards-row">
+            <div class="card-col col-3">
+                <div class="section-title"><i class="fa-solid fa-calendar-day"></i> Lịch làm việc Lễ/Tết</div>
+                <p>Bệnh viện thông báo lịch nghỉ lễ và phân công ca trực cấp cứu 24/7 trong suốt kỳ nghỉ lễ sắp tới...</p>
+                <span class="sub-text" style="margin-top: 10px; display: block; color: var(--text-gray);">Đăng ngày: 02/10/2026</span>
+            </div>
+
+            <div class="card-col col-3">
+                <div class="section-title"><i class="fa-solid fa-syringe"></i> Chương trình tiêm chủng</div>
+                <p>Khai trương đợt tiêm vắc xin phòng bệnh mùa thu đông cho trẻ em và người cao tuổi với nhiều ưu đãi...</p>
+                <span class="sub-text" style="margin-top: 10px; display: block; color: var(--text-gray);">Đăng ngày: 28/09/2026</span>
+            </div>
+
+            <div class="card-col col-3">
+                <div class="section-title"><i class="fa-solid fa-hand-holding-medical"></i> Khám sức khỏe miễn phí</div>
+                <p>Chương trình tầm soát sức khỏe tim mạch và đái tháo đường miễn phí dành cho người dân trên 50 tuổi...</p>
+                <span class="sub-text" style="margin-top: 10px; display: block; color: var(--text-gray);">Đăng ngày: 25/09/2026</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-top-row">
+            <div class="footer-brand">
+                <i class="fa-solid fa-hospital fa-lg" style="color: var(--primary-color);"></i>
+                <h3>BỆNH VIỆN ĐA KHOA XÂY DỰNG</h3>
+            </div>
+            <div class="footer-links">
+                <a href="trang_web_b_nh_vi_n.html">Trang chủ Bệnh nhân</a>
+                <a href="patient-notifications.html">Thông báo</a>
+                <a href="patient-departments.html">Phòng/Khoa dịch vụ</a>
+                <a href="patient-contact.html">Hướng dẫn liên hệ</a>
+                <a href="patient-appointment.html">Đặt lịch khám</a>
+                <a href="patient-login.html">Đăng nhập Bệnh nhân</a>
+            </div>
+        </div>
+        <div class="footer-bottom-row">
+            <div>© 2026 Bệnh viện Đa khoa Xây dựng. Tất cả quyền được bảo lưu.</div>
+            <div>Hotline hỗ trợ kỹ thuật & cấp cứu: 115 - 024.3838.9999</div>
+        </div>
+    </footer>
+
+</div>
+
+</body>
+</html>

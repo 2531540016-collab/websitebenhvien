@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo - HealthCheck</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="users.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+            <div class="logo">
+                <div class="logo-icon"><img src="logo.png" alt="Logo Bệnh viện XXX"></div>
+                <div class="logo-text"><h2>Bệnh viện XXX</h2><span>ADMIN PORTAL</span></div>
+            </div>
+            <ul class="menu">
+                <li><a href="admin.html"><i class="fa-solid fa-border-all"></i> Tổng quan</a></li>
+                <li><a href="patients.html"><i class="fa-solid fa-user-group"></i> Quản lý bệnh nhân</a></li>
+                <li><a href="doctors.html"><i class="fa-solid fa-user-doctor"></i> Quản lý bác sĩ</a></li>
+                <li><a href="appointments.html"><i class="fa-solid fa-calendar-check"></i> Quản lý lịch khám</a></li>
+                <li class="active"><a href="reports.html" aria-current="page"><i class="fa-solid fa-chart-simple"></i> Báo cáo</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar">AT</div>
+                <div class="user-info"><h4>Admin</h4><span>Quản trị viên</span></div>
+                <button class="logout-btn" aria-label="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <button class="menu-toggle" id="menu-btn" aria-label="Mở hoặc đóng menu" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
+                    <h2>Báo cáo</h2>
+                    <span>Thống kê bệnh nhân và bác sĩ</span>
+                </div>
+                <div class="topbar-right"><div class="avatar-small">AT</div></div>
+            </header>
+            <div class="content-wrapper">
+                <div class="toolbar">
+                    <div class="tab-buttons" id="tabs" role="group" aria-label="Chọn kỳ báo cáo"></div>
+                    <span class="sub-text" id="range"></span>
+                </div>
+                <section class="cards-grid-4x1" id="stats" aria-label="Số liệu theo kỳ"></section>
+
+                <section class="table-section" style="margin-bottom:30px">
+                    <div class="table-header"><h3>So sánh theo thời gian</h3></div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead><tr><th>KỲ</th><th>NGƯỜI ĐĂNG KÝ KHÁM</th><th>BÁC SĨ NGHỈ PHÉP</th><th>CA KHÁM THÀNH CÔNG</th></tr></thead>
+                            <tbody id="cmp"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="table-section">
+                    <div class="table-header"><h3 id="leave-title">Bác sĩ nghỉ phép</h3></div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead><tr><th>BÁC SĨ</th><th>NGÀY NGHỈ</th></tr></thead>
+                            <tbody id="leave"></tbody>
+                        </table>
+                    </div>
+                    <p class="table-footer" id="leave-footer"></p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+<script src="manage.js"></script>
+<script>
+// DỮ LIỆU MẪU: thay bằng dữ liệu từ API (số người đăng ký / ca thành công theo ngày, danh sách nghỉ phép)
+const today = new Date(); today.setHours(0, 0, 0, 0);
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const DOCS = ["BS. Nguyễn Minh Khoa", "BS. Trần Thị Lan", "BS. Lê Văn Phúc", "BS. Đặng Thu Hà"];
+const back = i => { const d = new Date(today); d.setDate(d.getDate() - i); return d; };
+const days = [], leaves = [];
+for (let i = 0; i < 400; i++) {
+  const reg = 8 + Math.floor(rnd() * 12);
+  days.push({d: back(i), reg, done: Math.floor(reg * (0.7 + rnd() * 0.25))});
+  if (i === 0 || i === 1 || rnd() < 0.06) leaves.push({d: back(i), name: DOCS[Math.floor(rnd() * DOCS.length)]});
+}
+
+const same = (a, b) => a.getFullYear() === b.getFullYear();
+const P = {
+  day:   {label: "Hôm nay",   in: d => d.getTime() === today.getTime(), range: () => today.toLocaleDateString("vi-VN")},
+  month: {label: "Tháng này", in: d => same(d, today) && d.getMonth() === today.getMonth(), range: () => `Tháng ${today.getMonth() + 1}/${today.getFullYear()}`},
+  year:  {label: "Năm nay",   in: d => same(d, today), range: () => `Năm ${today.getFullYear()}`}
+};
+const sum = (a, k) => a.reduce((t, x) => t + x[k], 0);
+function calc(p) {
+  const ds = days.filter(x => P[p].in(x.d)), lv = leaves.filter(x => P[p].in(x.d));
+  return {reg: sum(ds, "reg"), done: sum(ds, "done"), docs: new Set(lv.map(x => x.name)).size, lv};
+}
+
+let cur = "day";
+$("tabs").innerHTML = Object.entries(P).map(([k, v]) => `<button class="btn-tab${k === cur ? " active" : ""}" data-p="${k}" aria-pressed="${k === cur}">${v.label}</button>`).join("");
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-p]"); if (!b) return;
+  cur = b.dataset.p;
+  document.querySelectorAll("[data-p]").forEach(t => { const on = t === b; t.classList.toggle("active", on); t.setAttribute("aria-pressed", on); });
+  render();
+});
+
+function render() {
+  const c = calc(cur), n = x => x.toLocaleString("vi-VN");
+  $("range").textContent = P[cur].range();
+  $("stats").innerHTML = [
+    ["Người đăng ký khám", "fa-users", "blue", n(c.reg)],
+    ["Bác sĩ nghỉ phép", "fa-user-clock", "orange", n(c.docs)],
+    ["Ca khám thành công", "fa-circle-check", "green", n(c.done)],
+    ["Tỷ lệ thành công", "fa-percent", "purple", (c.reg ? Math.round(c.done / c.reg * 100) : 0) + "%"]
+  ].map(([t, i, col, v]) => `<div class="card"><div class="card-icon ${col}"><i class="fa-solid ${i}"></i></div><div class="card-title">${t}</div><div class="card-number">${v}</div><div class="card-trend"><span class="trend-text">${P[cur].label}</span></div></div>`).join("");
+
+  $("cmp").innerHTML = Object.keys(P).map(k => { const r = calc(k); return `<tr${k === cur ? ' style="background:#f0fdfa"' : ""}><td><strong>${P[k].label}</strong></td><td>${n(r.reg)}</td><td>${n(r.docs)}</td><td>${n(r.done)}</td></tr>`; }).join("");
+
+  const lv = c.lv.slice(0, 10);
+  $("leave-title").textContent = `Bác sĩ nghỉ phép - ${P[cur].label.toLowerCase()}`;
+  $("leave").innerHTML = lv.length ? lv.map((x, i) => `<tr><td>${person(x.name, i)}</td><td>${x.d.toLocaleDateString("vi-VN")}</td></tr>`).join("") : `<tr><td colspan="2" class="empty">Không có bác sĩ nghỉ phép trong kỳ này.</td></tr>`;
+  $("leave-footer").textContent = c.lv.length ? `Hiển thị ${lv.length} trên ${c.lv.length} lượt nghỉ phép` : "";
+}
+
+const mobile = matchMedia("(max-width: 900px)");
+$("menu-btn").addEventListener("click", () => document.body.classList.toggle(mobile.matches ? "nav-open" : "nav-closed"));
+$("scrim").addEventListener("click", () => document.body.classList.remove("nav-open"));
+render();
+</script>
+</body>
+</html>

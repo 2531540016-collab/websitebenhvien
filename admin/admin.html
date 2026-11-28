@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang Admin - HealthCheck</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+            <div class="logo">
+                <div class="logo-icon"><img src="logo.png" alt="Logo Bệnh viện XXX"></div>
+                <div class="logo-text">
+                    <h2>Bệnh viện XXX</h2>
+                    <span>ADMIN PORTAL</span>
+                </div>
+            </div>
+            <ul class="menu">
+                <li class="active"><a href="#" aria-current="page"><i class="fa-solid fa-border-all"></i> Tổng quan</a></li>
+                <li><a href="patients.html"><i class="fa-solid fa-user-group"></i> Quản lý bệnh nhân</a></li>
+                <li><a href="doctors.html"><i class="fa-solid fa-user-doctor"></i> Quản lý bác sĩ</a></li>
+                <li><a href="appointments.html"><i class="fa-solid fa-calendar-check"></i> Quản lý lịch khám</a></li>
+                <li><a href="reports.html"><i class="fa-solid fa-chart-simple"></i> Báo cáo</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar">AT</div>
+                <div class="user-info">
+                    <h4>Admin</h4>
+                    <span>Quản trị viên</span>
+                </div>
+                <button class="logout-btn" aria-label="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <button class="menu-toggle" id="menu-btn" aria-label="Mở hoặc đóng menu" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
+                    <h2>Tổng quan hệ thống</h2>
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="search" placeholder="Tìm bệnh nhân, mã ca, bác sĩ..." aria-label="Tìm kiếm lịch hẹn">
+                    </div>
+                    <button class="icon-btn" aria-label="Thông báo">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="badge-dot" id="bell-badge">0</span>
+                    </button>
+                    <div class="avatar-small">AT</div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- CẢNH BÁO LỊCH CHỜ XÁC NHẬN -->
+                <div class="alert-banner" id="alert" role="status">
+                    <div class="alert-text">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <strong><span id="alert-count">0</span> lịch hẹn</strong> đang chờ xác nhận hôm nay. Vui lòng xem xét và phê duyệt.
+                    </div>
+                    <a href="#lich-hen" class="alert-link" id="alert-link">Xem ngay</a>
+                </div>
+
+                <!-- CARDS -->
+                <section class="cards-grid-4x1" aria-label="Số liệu chính">
+                    <div class="card">
+                        <div class="card-icon blue"><i class="fa-solid fa-users"></i></div>
+                        <div class="card-title">Tổng bệnh nhân</div>
+                        <div class="card-number">0</div>
+                        <div class="card-trend positive"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon blue-light"><i class="fa-solid fa-calendar-day"></i></div>
+                        <div class="card-title">Lịch hẹn hôm nay</div>
+                        <div class="card-number">0</div>
+                        <div class="card-trend warning"><i class="fa-solid fa-clock"></i> <span id="card-pending">0</span> <span class="trend-text">ca chờ xác nhận</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon purple"><i class="fa-solid fa-user-doctor"></i></div>
+                        <div class="card-title">Bác sĩ trực</div>
+                        <div class="card-number">0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon green"><i class="fa-solid fa-users-gear"></i></div>
+                        <div class="card-title">Người dùng hệ thống</div>
+                        <div class="card-number">0</div>
+                    </div>
+                </section>
+
+                <!-- TABLE -->
+                <section class="table-section" id="lich-hen">
+                    <div class="table-header flex-between">
+                        <h3>Lịch hẹn hôm nay <br><span class="sub-text" id="today-short">XX tháng X, 202X</span></h3>
+                        <div class="tab-buttons" role="group" aria-label="Lọc theo trạng thái">
+                            <button class="btn-tab active" data-f="all" aria-pressed="true">Tất cả</button>
+                            <button class="btn-tab" data-f="wait" aria-pressed="false">Chờ xác nhận</button>
+                            <button class="btn-tab" data-f="ok" aria-pressed="false">Đã xác nhận</button>
+                            <button class="btn-tab" data-f="run" aria-pressed="false">Đang khám</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MÃ CA</th>
+                                    <th>BỆNH NHÂN</th>
+                                    <th>LOẠI KHÁM</th>
+                                    <th>BÁC SĨ</th>
+                                    <th>GIỜ</th>
+                                    <th>TRẠNG THÁI</th>
+                                    <th>THAO TÁC</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rows"></tbody>
+                        </table>
+                    </div>
+                    <p class="table-footer" id="table-footer"></p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+<script>
+const TOTAL_TODAY = 0;
+const rows = []; // dữ liệu lịch hẹn: {id, n, a, t, d, h, s}
+const ST = {ok:["Đã xác nhận","success"], run:["Đang khám","process"], wait:["Chờ xác nhận","warning"], no:["Đã từ chối","danger"]};
+const COLORS = [["#ccfbf1","#0f766e"],["#e0f2fe","#0284c7"],["#f3e8ff","#9333ea"],["#ffedd5","#ea580c"]];
+let filter = "all", query = "";
+const $ = id => document.getElementById(id);
+const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").toLowerCase();
+
+function rowHTML(r, i) {
+  const [bg, fg] = COLORS[i % COLORS.length];
+  const initial = r.n.split(" ").pop()[0];
+  const act = r.s === "wait"
+    ? `<div class="actions"><button class="btn-sm btn-approve" data-act="ok" data-id="${r.id}">Duyệt</button><button class="btn-sm btn-reject" data-act="no" data-id="${r.id}">Từ chối</button></div>`
+    : `<span class="sub-text">—</span>`;
+  return `<tr>
+    <td>${r.id}</td>
+    <td><div class="patient-info"><span class="avatar-round" style="background:${bg};color:${fg}">${initial}</span><div><strong>${r.n}</strong><br><span class="sub-text">${r.a}</span></div></div></td>
+    <td>${r.t}</td><td>${r.d}</td><td><strong>${r.h}</strong></td>
+    <td><span class="badge ${ST[r.s][1]}">${ST[r.s][0]}</span></td>
+    <td>${act}</td></tr>`;
+}
+
+function render() {
+  const q = plain(query);
+  const list = rows.filter(r => (filter === "all" || r.s === filter) && plain(r.id + r.n + r.d + r.t).includes(q));
+  $("rows").innerHTML = list.length ? list.map(rowHTML).join("") : `<tr><td colspan="7" class="empty">Không có lịch hẹn phù hợp.</td></tr>`;
+  $("table-footer").textContent = `Hiển thị ${list.length} trên ${TOTAL_TODAY} lịch hẹn hôm nay`;
+  const pending = rows.filter(r => r.s === "wait").length;
+  $("alert-count").textContent = $("card-pending").textContent = $("bell-badge").textContent = pending;
+  $("alert").hidden = $("bell-badge").hidden = pending === 0;
+}
+
+document.addEventListener("click", e => {
+  const act = e.target.closest("[data-act]");
+  if (act) { rows.find(r => r.id === act.dataset.id).s = act.dataset.act; render(); return; }
+  const tab = e.target.closest("[data-f]");
+  if (tab) {
+    filter = tab.dataset.f;
+    document.querySelectorAll(".btn-tab").forEach(b => { const on = b === tab; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
+    render();
+  }
+});
+$("alert-link").addEventListener("click", () => document.querySelector('[data-f="wait"]').click());
+$("search").addEventListener("input", e => { query = e.target.value; render(); });
+
+const mobile = matchMedia("(max-width: 900px)");
+$("menu-btn").addEventListener("click", () => document.body.classList.toggle(mobile.matches ? "nav-open" : "nav-closed"));
+$("scrim").addEventListener("click", () => document.body.classList.remove("nav-open"));
+
+const now = new Date();
+$("today-short").textContent = now.toLocaleDateString("vi-VN", {day:"numeric", month:"long", year:"numeric"});
+render();
+</script>
+</body>
+</html>

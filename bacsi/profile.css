@@ -1,0 +1,25 @@
+/* Trang thông tin cá nhân của bác sĩ (dùng cùng admin.css + users.css) */
+.profile-head { flex-direction: row; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+.profile-avatar { flex: none; width: 84px; height: 84px; border-radius: 50%; background: var(--primary-color); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; }
+.profile-meta h3 { font-size: 20px; }
+.profile-meta p { color: var(--text-gray); font-size: 14px; margin: 2px 0 10px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.profile-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; align-items: start; }
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.pw-stack { display: flex; flex-direction: column; gap: 14px; }
+.lock-ico { color: var(--text-gray); font-size: 11px; margin-left: 4px; }
+.hint { margin-top: 16px; font-size: 12px; color: var(--text-gray); }
+
+.field input:disabled, .field select:disabled { background: #f1f5f9; color: var(--text-dark); cursor: not-allowed; opacity: 1; -webkit-text-fill-color: var(--text-dark); }
+.field input:disabled::placeholder { color: transparent; }
+
+.form-msg { font-size: 13px; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; }
+.pw-stack .form-msg { margin-bottom: 0; }
+.form-msg[hidden] { display: none; }
+.form-msg.error { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+.form-msg.ok { background: #ccfbf1; color: #0f766e; border: 1px solid #99f6e4; }
+.btn-ghost[hidden], .btn-primary[hidden] { display: none; }
+
+@media (max-width: 1000px) { .profile-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }

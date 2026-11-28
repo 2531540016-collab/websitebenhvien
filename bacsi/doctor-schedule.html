@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý lịch khám - HealthCheck</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="users.css">
+    <style>
+        .data-table.wide { min-width: 1280px; }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #b91c1c; }
+        .dialog-form .sub-text { margin-top: -8px; }
+        tr.hl td { background: #f0fdfa; }
+        tr.hl td:first-child { box-shadow: inset 3px 0 0 var(--primary-color); }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+            <div class="logo">
+                <div class="logo-icon"><img src="logo.png" alt="Logo Bệnh viện XXX"></div>
+                <div class="logo-text"><h2>Bệnh viện XXX</h2><span>DOCTOR PORTAL</span></div>
+            </div>
+            <ul class="menu">
+                <li><a href="bác sĩ.html"><i class="fa-solid fa-border-all"></i> Tổng quan</a></li>
+                <li class="active"><a href="doctor-schedule.html" aria-current="page"><i class="fa-solid fa-calendar-check"></i> Quản lý lịch khám</a></li>
+                <li><a href="doctor-patients.html"><i class="fa-solid fa-users"></i> Hồ sơ bệnh nhân</a></li>
+                <li><a href="doctor-profile.html"><i class="fa-solid fa-id-card"></i> Thông tin cá nhân</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar">BS</div>
+                <div class="user-info"><h4 id="sb-name"></h4><span id="sb-spec"></span></div>
+                <button class="logout-btn" aria-label="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <button class="menu-toggle" id="menu-btn" aria-label="Mở hoặc đóng menu" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
+                    <h2>Quản lý lịch khám</h2>
+                </div>
+                <div class="topbar-right"><div class="avatar-small">BS</div></div>
+            </header>
+            <div class="content-wrapper">
+                <section class="cards-grid-4x1" id="stats" aria-label="Số liệu"></section>
+                <section class="table-section">
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="search" placeholder="Tìm theo mã, tên, SĐT, triệu chứng, phòng..." aria-label="Tìm kiếm">
+                        </div>
+                        <div class="tab-buttons" id="tabs" role="group" aria-label="Bộ lọc"></div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table wide">
+                            <thead>
+                                <tr>
+                                    <th>MÃ LỊCH KHÁM</th><th>HỌ TÊN BỆNH NHÂN</th><th>SỐ ĐIỆN THOẠI</th><th>TRIỆU CHỨNG</th>
+                                    <th>NGÀY KHÁM</th><th>PHÒNG KHÁM</th><th>TRẠNG THÁI</th><th>GHI CHÚ</th><th>THAO TÁC</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rows"></tbody>
+                        </table>
+                    </div>
+                    <p class="table-footer" id="table-footer"></p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <dialog id="dlg" aria-labelledby="dlg-title">
+        <form class="dialog-form" id="dlg-form" novalidate>
+            <h3 id="dlg-title"></h3>
+            <p class="sub-text" id="dlg-sub"></p>
+            <div id="dlg-body" style="display:flex;flex-direction:column;gap:14px"></div>
+            <div class="field-error" id="f-error" role="alert"></div>
+            <div class="dialog-actions">
+                <button type="button" class="btn-ghost" id="dlg-cancel">Đóng</button>
+                <button type="submit" class="btn-primary" id="dlg-ok"></button>
+            </div>
+        </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+
+<script src="common.js"></script>
+<script>
+const isToday = x => day(x) === ymd(new Date());
+
+// Dữ liệu lấy từ PHP: GET api/appointments.php, thao tác gửi POST cùng địa chỉ
+// status: "pending" (chờ khám) | "done" (đã khám) | "cancel" (đã huỷ)
+const API = "api/appointments.php";
+let rows = [];
+
+const STATUS = {pending: ["process", "Chờ khám"], done: ["success", "Đã khám"], cancel: ["danger", "Đã huỷ"]};
+const TABS = [["all", "Tất cả"], ["today", "Hôm nay"], ["soon", "Sắp tới"], ["done", "Đã khám"], ["cancel", "Đã huỷ"]];
+const FILTERS = {
+  all: () => true,
+  today: x => isToday(x) && x.status !== "cancel",
+  soon: x => day(x) > ymd(new Date()) && x.status !== "cancel",
+  done: x => x.status === "done",
+  cancel: x => x.status === "cancel"
+};
+let tab = "all", query = "", cur = null, timer;
+// Trang Tổng quan chuyển sang đây kèm ?id=<mã lịch khám>: tô sáng dòng tương ứng
+const focusId = new URLSearchParams(location.search).get("id");
+
+
+// ===== Hiển thị =====
+const STATS = [
+  {label: "Tổng lịch khám", icon: "fa-calendar-check", color: "blue", n: r => r.filter(x => x.status !== "cancel").length},
+  {label: "Hôm nay", icon: "fa-calendar-day", color: "green", n: r => r.filter(FILTERS.today).length},
+  {label: "Sắp tới", icon: "fa-calendar-plus", color: "orange", n: r => r.filter(FILTERS.soon).length},
+  {label: "Đã khám", icon: "fa-check-double", color: "purple", n: r => r.filter(FILTERS.done).length}
+];
+function actions(x) {
+  if (x.status === "pending") return `<div class="actions">
+    <button class="btn-sm btn-edit" data-act="edit" data-id="${x.id}">Đổi lịch</button>
+    ${day(x) <= ymd(new Date()) ? `<button class="btn-sm btn-approve" data-act="done" data-id="${x.id}">Hoàn tất</button>` : ""}
+    <button class="btn-sm btn-reject" data-act="cancel" data-id="${x.id}">Huỷ</button></div>`;
+  if (x.status === "cancel") return `<div class="actions"><button class="btn-sm btn-edit" data-act="restore" data-id="${x.id}">Khôi phục</button></div>`;
+  return `<span class="sub-text">Đã hoàn tất</span>`;
+}
+function render() {
+  $("stats").innerHTML = STATS.map(s => `<div class="card"><div class="card-icon ${s.color}"><i class="fa-solid ${s.icon}"></i></div><div class="card-title">${s.label}</div><div class="card-number">${s.n(rows)}</div></div>`).join("");
+  const q = query.trim().toLowerCase();
+  const list = rows.filter(FILTERS[tab])
+    .filter(x => !q || [x.id, x.n, x.p, x.e, x.sym, x.room].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => a.appt.localeCompare(b.appt));
+  $("rows").innerHTML = list.length ? list.map(x => `<tr${String(x.id) === focusId ? ' class="hl" id="row-focus"' : ""}>
+    <td><strong>${esc(x.id)}</strong></td>
+    <td><div class="patient-info"><div class="avatar-round">${esc(x.n.trim().split(" ").pop()[0])}</div><div><strong>${esc(x.n)}</strong><div class="sub-text">${esc(x.e)}</div></div></div></td>
+    <td>${esc(x.p)}</td>
+    <td><span class="sym" title="${esc(x.sym)}">${esc(x.sym)}</span></td>
+    <td>${esc(fmt(x.appt))}${x.prev ? `<div class="sub-text">Dời từ ${esc(fmt(x.prev))}</div>` : ""}</td>
+    <td><span class="badge process">Phòng ${esc(x.room)}</span></td>
+    <td><span class="badge ${STATUS[x.status][0]}">${STATUS[x.status][1]}</span></td>
+    <td>${x.note ? `<span class="sym" title="${esc(x.note)}">${esc(x.note)}</span>` : `<span class="sub-text">—</span>`}</td>
+    <td>${actions(x)}</td></tr>`).join("")
+    : `<tr><td class="empty" colspan="9">Không có lịch khám phù hợp.</td></tr>`;
+  $("table-footer").textContent = `Hiển thị ${list.length} / ${rows.length} lịch khám`;
+}
+$("tabs").innerHTML = TABS.map(([k, l]) => `<button type="button" class="btn-tab${k === tab ? " active" : ""}" data-tab="${k}">${l}</button>`).join("");
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  tab = b.dataset.tab;
+  document.querySelectorAll("#tabs .btn-tab").forEach(t => t.classList.toggle("active", t === b));
+  render();
+});
+$("search").addEventListener("input", e => { query = e.target.value; render(); });
+
+// ===== Hộp thoại: đổi lịch / hoàn tất / huỷ =====
+const TITLE = {edit: "Đổi lịch khám", done: "Hoàn tất khám", cancel: "Huỷ lịch khám"};
+const OK = {edit: "Lưu lịch mới", done: "Xác nhận hoàn tất", cancel: "Xác nhận huỷ"};
+function openDlg(mode, x) {
+  cur = {mode, x};
+  $("dlg-title").textContent = TITLE[mode];
+  $("dlg-sub").textContent = `${x.n} · ${x.id} · ${fmt(x.appt)}`;
+  $("dlg-body").innerHTML = mode === "edit"
+    ? `<label class="field">Ngày giờ khám<input type="datetime-local" id="f-appt" required></label>
+       <label class="field">Phòng khám<select id="f-room">${[101, 102, 103, 104, 105].map(r => `<option value="${r}">Phòng ${r}</option>`).join("")}</select></label>`
+    : (mode === "done" ? `<label class="field">Chẩn đoán (không bắt buộc)<input type="text" id="f-dx" maxlength="200"></label>` : "") + `<label class="field">${mode === "done" ? "Ghi chú khám (không bắt buộc)" : "Lý do huỷ"}<textarea id="f-note" rows="3" maxlength="300"></textarea></label>`;
+  if (mode === "edit") { $("f-appt").value = x.appt; $("f-room").value = String(x.room); }
+  $("dlg-ok").textContent = OK[mode];
+  $("dlg-ok").className = mode === "cancel" ? "btn-primary btn-danger" : "btn-primary";
+  $("f-error").textContent = "";
+  $("dlg").showModal();
+  ($("f-appt") || $("f-dx") || $("f-note")).focus();
+}
+$("dlg-cancel").addEventListener("click", () => $("dlg").close());
+const send = body => api(API, {method: "POST", body});
+$("dlg-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const {mode, x} = cur, err = m => $("f-error").textContent = m, ok = $("dlg-ok");
+  const body = {action: mode, id: x.id};
+  let msg;
+  if (mode === "edit") {
+    const appt = $("f-appt").value, room = Number($("f-room").value);
+    if (!appt) return err("Vui lòng chọn ngày giờ khám.");
+    if (appt === x.appt && room === x.room) return err("Chưa có thay đổi nào so với lịch hiện tại.");
+    if (appt !== x.appt && appt < nowLocal()) return err("Không thể đổi sang thời điểm đã qua.");
+    const clash = rows.find(r => r !== x && r.status !== "cancel" && r.appt === appt);
+    if (clash) return err(`Bạn đã có lịch khám với ${clash.n} lúc ${fmt(appt)}. Hãy chọn giờ khác.`);
+    Object.assign(body, {appt, room});
+    msg = x.status === "cancel" ? `Đã khôi phục và đổi lịch ${x.id}` : `Đã đổi lịch ${x.id} sang ${fmt(appt)}`;
+  } else {
+    const note = $("f-note").value.trim();
+    if (mode === "cancel" && !note) return err("Vui lòng nhập lý do huỷ.");
+    Object.assign(body, {note});
+    if (mode === "done") body.dx = $("f-dx").value.trim();
+    msg = mode === "done" ? `Đã hoàn tất lịch khám ${x.id}` : `Đã huỷ lịch khám ${x.id}`;
+  }
+  ok.disabled = true;
+  try { await send(body); $("dlg").close(); await load(); toast(msg); }
+  catch (ex) { err(ex.message); }
+  finally { ok.disabled = false; }
+});
+
+$("rows").addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const x = rows.find(r => String(r.id) === b.dataset.id); if (!x) return;
+  if (b.dataset.act !== "restore") return openDlg(b.dataset.act, x);
+  const clash = rows.find(r => r !== x && r.status !== "cancel" && r.appt === x.appt);
+  if (clash || x.appt < nowLocal()) {
+    openDlg("edit", x);
+    $("f-error").textContent = clash ? "Giờ cũ đã có lịch khác, hãy chọn giờ mới để khôi phục." : "Giờ cũ đã qua, hãy chọn giờ mới để khôi phục.";
+    return;
+  }
+  try { await send({action: "restore", id: x.id}); await load(); toast(`Đã khôi phục lịch khám ${x.id}`); }
+  catch (ex) { toast(ex.message); }
+});
+
+// ===== Tải dữ liệu từ máy chủ =====
+async function load() {
+  $("rows").innerHTML = `<tr><td class="empty" colspan="9">Đang tải lịch khám...</td></tr>`;
+  try { rows = await api(API); } catch (e) { rows = []; $("rows").innerHTML = `<tr><td class="empty" colspan="9">${esc(e.message)}</td></tr>`; return false; }
+  render(); return true;
+}
+load().then(ok => {
+  if (!ok || !focusId) return;
+  const r = $("row-focus");
+  if (r) r.scrollIntoView({block: "center"}); else toast(`Không tìm thấy lịch khám ${focusId}`);
+});
+</script>
+</body>
+</html>
