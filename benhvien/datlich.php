@@ -80,7 +80,7 @@ if ($benhnhan) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đặt Lịch Khám - Bệnh viện Đa khoa Xây dựng</title>
+    <title>Đặt Lịch Khám - Bệnh viện XXX</title>
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" type="text/css" href="trang_web_b_nh_vi_n.css">
@@ -104,7 +104,7 @@ if ($benhnhan) {
 
             <div class="header-info">
                 <div class="hospital-title">
-                    <i class="fa-solid fa-heart-pulse"></i> BỆNH VIỆN ĐA KHOA XÂY DỰNG
+                    <i class="fa-solid fa-heart-pulse"></i> BỆNH VIỆN XXX
                 </div>
                 <div class="search-and-emergency">
                     <div class="search-box">
@@ -131,9 +131,9 @@ if ($benhnhan) {
 
         <nav class="navbar">
             <a href="hoso.php" class="nav-item"><i class="fa-solid fa-id-card-clip"></i> Hồ sơ</a>
-            <a href="patient_notifications.html" class="nav-item"><i class="fa-regular fa-bell"></i> Thông báo</a>
-            <a href="patient_departments.html" class="nav-item"><i class="fa-solid fa-clinic-medical"></i> Phòng/Khoa dịch vụ</a>
-            <a href="patient_contact.html" class="nav-item"><i class="fa-solid fa-headset"></i> Hướng dẫn liên hệ</a>
+            <a href="thongbao.php" class="nav-item"><i class="fa-regular fa-bell"></i> Thông báo</a>
+            <a href="phongkhoa.php" class="nav-item"><i class="fa-solid fa-clinic-medical"></i> Phòng/Khoa dịch vụ</a>
+            <a href="lienhe.php" class="nav-item"><i class="fa-solid fa-headset"></i> Hướng dẫn liên hệ</a>
             <a href="datlich.php" class="nav-item active"><i class="fa-regular fa-calendar-check"></i> Đặt lịch khám</a>
         </nav>
     </header>
@@ -252,14 +252,14 @@ if ($benhnhan) {
         <div class="footer-top-row">
             <div class="footer-brand">
                 <i class="fa-solid fa-hospital fa-lg" style="color: var(--primary-color);"></i>
-                <h3>BỆNH VIỆN ĐA KHOA XÂY DỰNG</h3>
+                <h3>BỆNH VIỆN XXX</h3>
             </div>
             <div class="footer-links">
                 <a href="index.php">Trang chủ Bệnh nhân</a>
                 <a href="hoso.php">Hồ sơ bệnh nhân</a>
-                <a href="patient_notifications.html">Thông báo</a>
-                <a href="patient_departments.html">Phòng/Khoa dịch vụ</a>
-                <a href="patient_contact.html">Hướng dẫn liên hệ</a>
+                <a href="thongbao.php">Thông báo</a>
+                <a href="phongkhoa.php">Phòng/Khoa dịch vụ</a>
+                <a href="lienhe.php">Hướng dẫn liên hệ</a>
                 <a href="datlich.php">Đặt lịch khám</a>
                 <a href="dangnhap.php">Đăng nhập Bệnh nhân</a>
             </div>

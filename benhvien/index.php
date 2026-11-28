@@ -33,7 +33,7 @@ $benhnhan = isset($_SESSION['benhnhan']) ? $_SESSION['benhnhan'] : null;
 
             <div class="header-info">
                 <div class="hospital-title">
-                    <i class="fa-solid fa-heart-pulse"></i> BỆNH VIỆN ĐA KHOA XÂY DỰNG
+                    <i class="fa-solid fa-heart-pulse"></i> BỆNH VIỆN XXX
                 </div>
                 <div class="search-and-emergency">
                     <div class="search-box">
@@ -62,9 +62,9 @@ $benhnhan = isset($_SESSION['benhnhan']) ? $_SESSION['benhnhan'] : null;
         <!-- Thanh công cụ đúng 5 mục liên kết đầy đủ các trang -->
         <nav class="navbar">
             <a href="hoso.php" class="nav-item"><i class="fa-solid fa-id-card-clip"></i> Hồ sơ</a>
-            <a href="patient_notifications.html" class="nav-item"><i class="fa-regular fa-bell"></i> Thông báo</a>
-            <a href="patient_departments.html" class="nav-item"><i class="fa-solid fa-clinic-medical"></i> Phòng/Khoa dịch vụ</a>
-            <a href="patient_contact.html" class="nav-item"><i class="fa-solid fa-headset"></i> Hướng dẫn liên hệ</a>
+            <a href="thongbao.php" class="nav-item"><i class="fa-regular fa-bell"></i> Thông báo</a>
+            <a href="phongkhoa.php" class="nav-item"><i class="fa-solid fa-clinic-medical"></i> Phòng/Khoa dịch vụ</a>
+            <a href="lienhe.php" class="nav-item"><i class="fa-solid fa-headset"></i> Hướng dẫn liên hệ</a>
             <a href="datlich.php" class="nav-item"><i class="fa-regular fa-calendar-check"></i> Đặt lịch khám</a>
         </nav>
     </header>
@@ -213,21 +213,21 @@ $benhnhan = isset($_SESSION['benhnhan']) ? $_SESSION['benhnhan'] : null;
         <div class="footer-top-row">
             <div class="footer-brand">
                 <i class="fa-solid fa-hospital fa-lg" style="color: var(--primary-color);"></i>
-                <h3>BỆNH VIỆN ĐA KHOA XÂY DỰNG</h3>
+                <h3>BỆNH VIỆN XXX</h3>
             </div>
             <div class="footer-links">
                 <a href="index.php">Trang chủ Bệnh nhân</a>
                 <a href="hoso.php">Hồ sơ bệnh nhân</a>
-                <a href="patient_notifications.html">Thông báo</a>
-                <a href="patient_departments.html">Phòng/Khoa dịch vụ</a>
-                <a href="patient_contact.html">Hướng dẫn liên hệ</a>
+                <a href="thongbao.php">Thông báo</a>
+                <a href="phongkhoa.php">Phòng/Khoa dịch vụ</a>
+                <a href="lienhe.php">Hướng dẫn liên hệ</a>
                 <a href="datlich.php">Đặt lịch khám</a>
                 <a href="dangnhap.php">Đăng nhập Bệnh nhân</a>
                 <a href="bacsi/login.html">Cổng Nội bộ (Doctor/Admin)</a>
             </div>
         </div>
         <div class="footer-bottom-row">
-            <div>© 2026 Bệnh viện Đa khoa Xây dựng. Tất cả quyền được bảo lưu.</div>
+            <div>© 2026 Bệnh viện XXX. Tất cả quyền được bảo lưu.</div>
             <div>Hotline hỗ trợ kỹ thuật & cấp cứu: 115 - 024.3838.9999</div>
         </div>
     </footer>
